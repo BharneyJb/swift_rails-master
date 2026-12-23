@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../config/theme/app_colors.dart';
+import '../../../data/models/booking_status.dart';
+import '../controllers/tickets_controller.dart';
 
 class TicketDetailsView extends StatelessWidget {
   final Map<String, dynamic>? ticket;
@@ -73,6 +75,8 @@ class TicketDetailsView extends StatelessWidget {
 
     final bookingId = ticketData['id'];
 
+    final status = BookingStatus.of(ticketData);
+
     final departureStation =
         ticketData['fromStation']?.toString() ?? 'Departure';
 
@@ -98,7 +102,7 @@ class TicketDetailsView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ticket Details'),
+        title: Text(status.isPaid ? 'Ticket Details' : 'Booking Details'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -119,7 +123,7 @@ class TicketDetailsView extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Ticket #$bookingId',
+                          '${status.isPaid ? 'Ticket' : 'Booking'} #$bookingId',
                           style:
                               Theme.of(context).textTheme.titleMedium?.copyWith(
                                     color: AppColors.primary,
@@ -270,28 +274,34 @@ class TicketDetailsView extends StatelessWidget {
                     _infoRow(
                       context,
                       Icons.payments_outlined,
-                      'Amount Paid',
+                      // A cancelled booking has nothing left to pay
+                      status.isPaid || status.refundDue
+                          ? 'Amount Paid'
+                          : status.canPay
+                              ? 'Amount Due'
+                              : 'Amount',
                       formatAmount(totalAmount),
                     ),
 
                     const Divider(height: 32),
 
-                    // QR Code
-                    QrImageView(
-                      data: 'BOOKING-$bookingId',
-                      version: QrVersions.auto,
-                      size: 200,
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    Text(
-                      'Scan this QR code at the station',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                      textAlign: TextAlign.center,
-                    ),
+                    // Only a paid booking is a ticket
+                    if (status.isPaid) ...[
+                      QrImageView(
+                        data: 'BOOKING-$bookingId',
+                        version: QrVersions.auto,
+                        size: 200,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Scan this QR code at the station',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ] else
+                      ..._unpaidNotice(context, status, bookingId),
                   ],
                 ),
               ),
@@ -300,6 +310,47 @@ class TicketDetailsView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  List<Widget> _unpaidNotice(
+    BuildContext context,
+    BookingStatus status,
+    dynamic bookingId,
+  ) {
+    return [
+      Text(
+        status.label,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: AppColors.error,
+              fontWeight: FontWeight.bold,
+            ),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        status.explanation,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+            ),
+        textAlign: TextAlign.center,
+      ),
+      if (status.canPay && bookingId is int) ...[
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          child: Obx(() {
+            final controller = Get.find<TicketsController>();
+            return ElevatedButton(
+              onPressed: controller.isPaying.value
+                  ? null
+                  : () => controller.completePayment(bookingId),
+              child: Text(controller.isPaying.value
+                  ? 'Please wait...'
+                  : 'Complete Payment'),
+            );
+          }),
+        ),
+      ],
+    ];
   }
 
   Widget _infoRow(

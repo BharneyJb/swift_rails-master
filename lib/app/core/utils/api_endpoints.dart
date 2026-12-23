@@ -30,6 +30,7 @@ class ApiEndpoints {
   static const String bookings = '/bookings';
   static const String createBooking = '/bookings';
   static String bookingDetails(int id) => '/bookings/$id';
+  static String cancelBooking(String id) => '/bookings/$id/cancel';
   static const String initializePayment = '/payments/initialize';
   static String verifyPayment(String reference) =>
       '/payments/verify/$reference';

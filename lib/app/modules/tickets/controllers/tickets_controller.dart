@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/services/payment_service.dart';
 import '../../../core/utils/api_endpoints.dart';
+import '../../../routes/app_routes.dart';
 
 class TicketsController extends GetxController {
   final ApiService _apiService = Get.find();
@@ -9,6 +11,7 @@ class TicketsController extends GetxController {
   final RxList tickets = [].obs;
   final RxBool isLoading = false.obs;
   final RxBool hasError = false.obs;
+  final RxBool isPaying = false.obs;
 
   @override
   void onInit() {
@@ -41,5 +44,26 @@ class TicketsController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  /// Starts or retries payment for a booking that isn't paid yet
+  Future<void> completePayment(int bookingId) async {
+    if (isPaying.value) return;
+    try {
+      isPaying.value = true;
+      final result = await Get.find<PaymentService>().pay(bookingId);
+      if (result.isPaid) {
+        Get.offAllNamed(AppRoutes.PAYMENT_SUCCESS, arguments: bookingId);
+        return;
+      }
+      Get.snackbar('Payment not completed', result.message,
+          snackPosition: SnackPosition.BOTTOM);
+    } catch (e) {
+      Get.snackbar('Payment failed', e.toString(),
+          snackPosition: SnackPosition.BOTTOM);
+    } finally {
+      isPaying.value = false;
+    }
+    await fetchTickets();
   }
 }
