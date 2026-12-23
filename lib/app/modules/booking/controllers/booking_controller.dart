@@ -91,8 +91,9 @@ class BookingController extends GetxController {
 
   /// GET /schedules/:id/options?travelClassId=N
   Future<void> fetchSeatsForClass() async {
-    if (selectedSchedule.value == null || selectedTravelClass.value == null)
+    if (selectedSchedule.value == null || selectedTravelClass.value == null) {
       return;
+    }
 
     try {
       isLoading.value = true;

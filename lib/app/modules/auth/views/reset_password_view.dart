@@ -4,8 +4,16 @@ import 'package:iconsax/iconsax.dart';
 import '../../../config/theme/app_colors.dart';
 import '../controllers/auth_controller.dart';
 
-class ResetPasswordView extends GetView<AuthController> {
+class ResetPasswordView extends StatefulWidget {
   const ResetPasswordView({super.key});
+
+  @override
+  State<ResetPasswordView> createState() => _ResetPasswordViewState();
+}
+
+class _ResetPasswordViewState extends State<ResetPasswordView> {
+  final _formKey = GlobalKey<FormState>();
+  AuthController get controller => Get.find<AuthController>();
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +25,7 @@ class ResetPasswordView extends GetView<AuthController> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
           child: Form(
-            key: controller.resetPasswordFormKey,
+            key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -105,7 +113,7 @@ class ResetPasswordView extends GetView<AuthController> {
                   child: ElevatedButton(
                     onPressed: controller.isResetPasswordLoading.value
                         ? null
-                        : controller.resetPassword,
+                        : () => controller.resetPassword(_formKey),
                     child: controller.isResetPasswordLoading.value
                         ? const SizedBox(
                             height: 20,

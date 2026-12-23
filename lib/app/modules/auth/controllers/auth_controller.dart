@@ -11,14 +11,12 @@ class AuthController extends GetxController {
   final StorageService _storageService = Get.find();
 
   // Login Form
-  final loginFormKey = GlobalKey<FormState>();
   final loginEmailController = TextEditingController();
   final loginPasswordController = TextEditingController();
   final RxBool isLoginPasswordVisible = false.obs;
   final RxBool isLoginLoading = false.obs;
 
   // Register Form
-  final registerFormKey = GlobalKey<FormState>();
   final registerFirstNameController = TextEditingController();
   final registerSurnameController = TextEditingController();
   final registerEmailController = TextEditingController();
@@ -36,7 +34,6 @@ class AuthController extends GetxController {
   final RxMap<String, String> registerErrors = <String, String>{}.obs;
 
   // Forgot Password Form
-  final forgotPasswordFormKey = GlobalKey<FormState>();
   final forgotPasswordEmailController = TextEditingController();
   final RxBool isForgotPasswordLoading = false.obs;
 
@@ -46,7 +43,6 @@ class AuthController extends GetxController {
   final RxString verificationEmail = ''.obs;
 
   // Reset Password Form
-  final resetPasswordFormKey = GlobalKey<FormState>();
   final resetPasswordController = TextEditingController();
   final resetConfirmPasswordController = TextEditingController();
   final RxBool isResetPasswordVisible = false.obs;
@@ -80,8 +76,8 @@ class AuthController extends GetxController {
   ///  3. GET /customers — hydrate full profile (firstName, surname, phone, etc.)
   ///  4. Overwrite storage with full profile, set isLoggedIn = true
   ///  5. Navigate to MAIN
-  Future<void> login() async {
-    if (!loginFormKey.currentState!.validate()) return;
+  Future<void> login(GlobalKey<FormState> formKey) async {
+    if (!(formKey.currentState?.validate() ?? false)) return;
     try {
       isLoginLoading.value = true;
 
@@ -145,9 +141,9 @@ class AuthController extends GetxController {
   /// Registration flow:
   ///  1. POST /register — create account
   ///  2. On success → navigate to LOGIN, pre-fill email
-  Future<void> register() async {
+  Future<void> register(GlobalKey<FormState> formKey) async {
     registerErrors.clear();
-    if (!_checkRegisterForm()) return;
+    if (!_checkRegisterForm(formKey)) return;
 
     try {
       isRegisterLoading.value = true;
@@ -171,7 +167,7 @@ class AuthController extends GetxController {
         // Pre-fill the login email for convenience
         loginEmailController.text = registerEmailController.text.trim();
 
-        Get.offNamed(AppRoutes.LOGIN);
+        Get.offAllNamed(AppRoutes.LOGIN);
         Get.snackbar(
           'Account Created!',
           'Registration successful. Please log in.',
@@ -187,7 +183,7 @@ class AuthController extends GetxController {
         message = 'Please fix the fields marked in red.';
         // The fields show their errors on the next frame
         await WidgetsBinding.instance.endOfFrame;
-        _checkRegisterForm();
+        _checkRegisterForm(formKey);
       }
       Get.snackbar(
         'Registration Failed',
@@ -203,8 +199,10 @@ class AuthController extends GetxController {
 
   /// Validates every field and scrolls to the first one that is wrong, which
   /// may be off the screen. Returns true if there is none.
-  bool _checkRegisterForm() {
-    final invalid = registerFormKey.currentState!.validateGranularly();
+  bool _checkRegisterForm(GlobalKey<FormState> formKey) {
+    final formState = formKey.currentState;
+    if (formState == null) return false;
+    final invalid = formState.validateGranularly();
     if (invalid.isEmpty) return true;
     Scrollable.ensureVisible(
       invalid.first.context,
@@ -219,8 +217,10 @@ class AuthController extends GetxController {
 
   // ─── Forgot Password ───────────────────────────────────────────────────────
 
-  Future<void> forgotPassword() async {
-    if (!forgotPasswordFormKey.currentState!.validate()) return;
+  Future<void> forgotPassword([GlobalKey<FormState>? formKey]) async {
+    if (formKey != null && !(formKey.currentState?.validate() ?? false)) {
+      return;
+    }
 
     try {
       isForgotPasswordLoading.value = true;
@@ -290,8 +290,8 @@ class AuthController extends GetxController {
 
   // ─── Reset Password ────────────────────────────────────────────────────────
 
-  Future<void> resetPassword() async {
-    if (!resetPasswordFormKey.currentState!.validate()) return;
+  Future<void> resetPassword(GlobalKey<FormState> formKey) async {
+    if (!(formKey.currentState?.validate() ?? false)) return;
 
     try {
       isResetPasswordLoading.value = true;

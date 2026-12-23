@@ -6,8 +6,16 @@ import '../../../routes/app_routes.dart';
 import '../controllers/auth_controller.dart';
 import '../../../../views/utils/form_validators.dart';
 
-class LoginView extends GetView<AuthController> {
+class LoginView extends StatefulWidget {
   const LoginView({super.key});
+
+  @override
+  State<LoginView> createState() => _LoginViewState();
+}
+
+class _LoginViewState extends State<LoginView> {
+  final _formKey = GlobalKey<FormState>();
+  AuthController get controller => Get.find<AuthController>();
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +24,7 @@ class LoginView extends GetView<AuthController> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
           child: Form(
-            key: controller.loginFormKey,
+            key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -114,7 +122,7 @@ class LoginView extends GetView<AuthController> {
                   child: ElevatedButton(
                     onPressed: controller.isLoginLoading.value
                         ? null
-                        : controller.login,
+                        : () => controller.login(_formKey),
                     child: controller.isLoginLoading.value
                         ? const SizedBox(
                             height: 20,
