@@ -210,6 +210,49 @@ class FormValidators {
     return null;
   }
 
+  // ─── Registration ─────────────────────────────────────────────────────────
+  // These match the server's rules (validators/customerValidator.js), so the
+  // form can say what is wrong before anything is sent.
+
+  static String? Function(String?) registrationName(String label) {
+    return (value) {
+      final v = (value ?? '').trim();
+      if (v.isEmpty) return '$label is required';
+      if (!RegExp(r'^[A-Za-z]+$').hasMatch(v)) {
+        return 'Use letters only, with no spaces or hyphens';
+      }
+      return null;
+    };
+  }
+
+  /// A phone number without the spaces, hyphens or brackets people type in it.
+  static String cleanPhone(String value) =>
+      value.replaceAll(RegExp(r'[\s\-()]'), '');
+
+  static String? registrationPhone(String? value) {
+    final v = cleanPhone(value ?? '');
+    if (v.isEmpty) return 'Phone number is required';
+    if (!RegExp(r'^(\+?234|0)?[789]\d{9}$').hasMatch(v)) {
+      return 'Enter a Nigerian number, such as 08031234567';
+    }
+    return null;
+  }
+
+  static String? registrationPassword(String? value) {
+    final v = value ?? '';
+    if (v.isEmpty) return 'Password is required';
+    final missing = [
+      if (v.length < 8) 'at least 8 characters',
+      if (!v.contains(RegExp('[A-Z]'))) 'a capital letter',
+      if (!v.contains(RegExp('[a-z]'))) 'a small letter',
+      if (!v.contains(RegExp('[0-9]'))) 'a number',
+      if (!v.contains(RegExp(r'''[-#!$@£%^&*()_+|~=`{}\[\]:";'<>?,./\\ ]''')))
+        'a symbol such as ! or @',
+    ];
+    if (missing.isEmpty) return null;
+    return 'Password needs ${missing.join(', ')}';
+  }
+
   // ─── Helpers ──────────────────────────────────────────────────────────────
 
   /// Luhn ("mod 10") checksum for credit/debit card numbers.
