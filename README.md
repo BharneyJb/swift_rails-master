@@ -1,165 +1,80 @@
-# SwiftRails - Train Ticketing App 🚆
+# Swift Rails
 
-> A comprehensive, modern mobile application for seamless train travel booking and management, built with Flutter.
+A train ticket booking app for Nigeria, built with Flutter, with its own Node.js and MySQL backend. Passengers search for a train, pick a seat, pay through Paystack and get a QR ticket. Staff manage trains, stations, fares and bookings.
 
-![Flutter](https://img.shields.io/badge/Flutter-3.x-blue)
-![Dart](https://img.shields.io/badge/Dart-3.x-blue)
+![Flutter](https://img.shields.io/badge/Flutter-3.44-blue)
 ![GetX](https://img.shields.io/badge/State_Management-GetX-purple)
-![Platform](https://img.shields.io/badge/Platform-iOS_%7C_Android-grey)
-![License](https://img.shields.io/badge/License-ISC-green)
+![Node](https://img.shields.io/badge/Backend-Node.js_%2B_MySQL-green)
 
-## 📋 Table of Contents
-- [Introduction](#introduction)
-- [Key Features](#key-features)
-- [App Screenshots](#app-screenshots)
-- [Technology Stack](#technology-stack)
-- [Project Architecture](#project-architecture)
-- [Prerequisites](#prerequisites)
-- [Installation & Setup](#installation--setup)
-- [Backend Integration](#backend-integration)
-- [Configuration](#configuration)
-- [Contributing](#contributing)
-- [Contact](#contact)
+## Screenshots
 
-## 📖 Introduction
-**SwiftRails Mobile** is the client-facing application for the SwiftRails ecosystem. It empowers users to search for trains, view schedules, select specific seats in real-time, make secure payments, and manage their travel itinerary—all from a sleek, intuitive interface.
+Taken in a browser build with sample data.
 
-Designed with a focus on user experience (UX), the app features smooth animations, clear navigation, and robust error handling.
+| Home | Search | Seat selection | Check and pay |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/home.png" width="200" alt="Home screen"> | <img src="docs/screenshots/search.png" width="200" alt="Search results"> | <img src="docs/screenshots/seats.png" width="200" alt="Seat map"> | <img src="docs/screenshots/pay.png" width="200" alt="Booking summary"> |
 
-## ✨ Key Features
+| Ticket | Staff dashboard | Dark home | Dark ticket |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/ticket.png" width="200" alt="Paid ticket with QR code"> | <img src="docs/screenshots/staff.png" width="200" alt="Staff dashboard"> | <img src="docs/screenshots/home-dark.png" width="200" alt="Home screen in dark mode"> | <img src="docs/screenshots/ticket-dark.png" width="200" alt="Ticket in dark mode"> |
 
-### 🔐 Authentication & Profile
-- **Secure Login/Sign Up**: JWT-based authentication flow.
-- **Profile Management**: Update personal details (Name, Email, Phone).
-- **Avatar Support**: Upload and view profile pictures.
+## Features
 
-### 🚆 Travel Booking
-- **Smart Search**: Find trains by Source, Destination, and Travel Date.
-- **Live Schedules**: View up-to-date train timings and stops.
-- **Visual Seat Selection**: Interactive coach layout to pick your preferred seat.
-- **Passenger Details**: Add multiple passengers to a single booking.
+**Passengers**
+- Register and sign in, with the server's validation errors shown on the matching fields
+- Search between stations by date, sorted by earliest or fastest
+- Pick a class and a seat on a coach map
+- Pay with Paystack, and retry if a payment fails
+- QR tickets, upcoming and past trips, and cancelling an unpaid booking
+- In-app notices about bookings, and light and dark themes
 
-### 💳 Payments & Tickets
-- **Secure Payments**: Integrated payment gateway (Paystack).
-- **Digital Tickets**: QR code generation for easy check-in.
-- **Booking History**: Access upcoming and past trips.
-- **Cancellations**: Easy cancellation process for booked tickets.
+**Staff**
+- Separate sign-in
+- Manage trains, stations, fares and bookings
 
-### 🔔 Notifications
-- **Real-time Updates**: Push notifications for booking status and schedule changes.
+## How payments stay correct
 
-## 🛠 Technology Stack
+- A seat is held for a few minutes while the passenger pays.
+- A booking becomes a ticket only after the server has verified the payment with Paystack. The app's own checkout result is never trusted.
+- When many people try to book one seat at once, only one gets it.
+- A payment that arrives after the seat has gone is marked for refund (refunds are not sent automatically).
 
-- **Framework**: [Flutter](https://flutter.dev/) (Dart)
-- **State Management**: [GetX](https://pub.dev/packages/get) (Routes, Dependency Injection, State)
-- **Networking**: [Dio](https://pub.dev/packages/dio) (HTTP Client with Interceptors)
-- **Local Storage**: [GetStorage](https://pub.dev/packages/get_storage) (Persisting tokens/user data)
-- **UI/UX**: 
-  - [Google Fonts](https://pub.dev/packages/google_fonts)
-  - [Iconsax](https://pub.dev/packages/iconsax)
-  - [Flutter Animate](https://pub.dev/packages/flutter_animate)
-- **Payment**: [Paystack Flutter SDK](https://pub.dev/packages/paystack_flutter_sdk)
+## Built with
 
-## 🏗 Project Architecture
-The project follows a modular **GetX Pattern** structure for scalability and maintainability.
+- **App:** Flutter, GetX, Dio, GetStorage, Paystack Flutter SDK
+- **Backend:** [train_ticketing_platform](https://github.com/BharneyJb/train_ticketing_platform): Node.js, Express, MySQL, JWT
 
 ```
-lib/
-├── app/
-│   ├── bindings/       # Dependency injection bindings
-│   ├── config/         # App configuration (Theme, Strings, Net)
-│   ├── core/           # Core utilities
-│   │   ├── services/   # API, Storage, Global Services
-│   │   └── utils/      # Helpers, Constants, Validators
-│   ├── data/           # Data layer
-│   │   ├── models/     # Data models (User, Train, Booking)
-│   │   └── providers/  # api_provider (if separated)
-│   ├── modules/        # Feature modules (Screens + Controllers)
-│   │   ├── auth/       # Login, Register, Forgot Password
-│   │   ├── home/       # Dashboard, Search
-│   │   ├── booking/    # Seat selection, Passenger details
-│   │   ├── profile/    # User settings
-│   │   └── ...
-│   └── routes/         # App navigation routes
-└── main.dart           # App entry point
+lib/app/
+├── config/     theme
+├── core/       API, storage and payment services
+├── data/       models
+├── modules/    one folder per feature: views, controllers, bindings
+├── routes/     navigation
+└── widgets/    shared widgets
 ```
 
-## ✅ Prerequisites
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (v3.13.0 or higher)
-- [Dart SDK](https://dart.dev/get-dart)
-- [Android Studio](https://developer.android.com/studio) or [VS Code](https://code.visualstudio.com/)
-- An Android Emulator or iOS Simulator
+## Run it
 
-## 🚀 Installation & Setup
+You need Flutter 3.44 and a running copy of the backend (see its README).
 
-1. **Clone the Repository**
-   ```bash
-   git clone https://github.com/tessyjonburica/swift_rails-master.git
-   cd swift_rails-master
-   ```
-
-2. **Install Dependencies**
-   ```bash
-   flutter pub get
-   ```
-
-3. **Run the App**
-   ```bash
-   # Run on default connected device
-   flutter run
-
-   # Run specifically on iOS Simulator
-   flutter run -d A625C... (Device ID)
-   ```
-
-## 🔗 Backend Integration
-This app connects to the **SwiftRails Node.js Backend**.
-
-1. **Start the Backend Server** (See backend README).
-2. **Configure Base URL**:
-   Open `lib/app/core/utils/api_endpoints.dart`:
-   ```dart
-   class ApiEndpoints {
-     // Use localhost for simulators, or local IP (e.g., 192.168.1.5) for physical devices
-     static const String baseUrl = 'http://localhost:3000'; 
-     // ...
-   }
-   ```
-   *Note: Android Emulator often requires `10.0.2.2` instead of `localhost`.*
-
-## ⚙️ Configuration
-
-### Android Permissions
-Ensure `AndroidManifest.xml` has Internet permission:
-```xml
-<uses-permission android:name="android.permission.INTERNET" />
-```
-For local dev (HTTP), allow cleartext traffic:
-```xml
-<application android:usesCleartextTraffic="true" ...>
+```bash
+git clone https://github.com/BharneyJb/swift_rails-master.git
+cd swift_rails-master
+flutter pub get
+flutter run
 ```
 
-### iOS Configuration
-Ensure `Info.plist` allows arbitrary loads for local HTTP development:
-```xml
-<key>NSAppTransportSecurity</key>
-<dict>
-    <key>NSAllowsArbitraryLoads</key>
-    <true/>
-</dict>
-```
+Before running, set your server's address in `lib/app/core/utils/api_endpoints.dart` (`10.0.2.2` for an Android emulator, your computer's IP for a phone) and your Paystack **test** public key in `lib/app/core/services/payment_service.dart`.
 
-## 🤝 Contributing
-We welcome contributions!
-1. Fork the repo.
-2. Create a feature branch.
-3. Commit your changes.
-4. Push to the branch.
-5. Open a Pull Request.
+Run the tests with `flutter test`.
 
-## 📩 Contact
-**SwiftRails Team**
-- GitHub: [https://github.com/tessyjonburica](https://github.com/tessyjonburica)
+## Known limits
 
----
-*Developed with ❤️ using Flutter*
+- There is no password reset yet.
+- One passenger per booking.
+- Payments use Paystack test mode.
+
+## Credits
+
+The backend was built with other contributors; see its commit history.

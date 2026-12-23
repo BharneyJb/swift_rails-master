@@ -41,7 +41,7 @@ class SearchView extends GetView<TrainSearchController> {
       return AppEmptyState(
         icon: Icons.wifi_off_rounded,
         iconColor: context.palette.danger,
-        title: "Couldn't connect to SwyftRails",
+        title: "Couldn't connect to Swift Rails",
         subtitle: 'Check your connection and try again.',
         buttonLabel: 'Try again',
         onButtonTap: controller.searchTrains,
