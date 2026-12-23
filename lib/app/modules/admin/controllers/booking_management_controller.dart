@@ -17,7 +17,7 @@ class BookingManagementController extends GetxController {
   Future<void> fetchBookings() async {
     try {
       isLoading.value = true;
-      final response = await _apiService.get(ApiEndpoints.bookings);
+      final response = await _apiService.get(ApiEndpoints.adminBookings);
       final List data = response.data;
       bookings.assignAll(data);
     } catch (e) {
@@ -31,12 +31,9 @@ class BookingManagementController extends GetxController {
   Future<bool> cancelBooking(int id) async {
     try {
       isLoading.value = true;
-      final response = await _apiService.delete('/bookings/$id');
-      if (response.statusCode == 200 || response.statusCode == 204) {
-        await fetchBookings();
-        return true;
-      }
-      return false;
+      await _apiService.post(ApiEndpoints.adminCancelBooking(id));
+      await fetchBookings();
+      return true;
     } catch (e) {
       Get.snackbar('Error', 'Failed to cancel booking: ${e.toString()}',
           snackPosition: SnackPosition.BOTTOM);

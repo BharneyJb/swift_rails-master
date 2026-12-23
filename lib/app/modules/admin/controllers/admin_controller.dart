@@ -1,9 +1,12 @@
 import 'package:get/get.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/services/storage_service.dart';
 import '../../../core/utils/api_endpoints.dart';
+import '../../../routes/app_routes.dart';
 
 class AdminController extends GetxController {
   final ApiService _apiService = Get.find();
+  final StorageService _storageService = Get.find();
 
   final RxInt totalTrains = 0.obs;
   final RxInt totalStations = 0.obs;
@@ -16,15 +19,20 @@ class AdminController extends GetxController {
     fetchDashboardSummaries();
   }
 
+  Future<void> logout() async {
+    await _storageService.clearSession();
+    Get.offAllNamed(AppRoutes.LOGIN);
+  }
+
   Future<void> fetchDashboardSummaries() async {
     try {
       isLoading.value = true;
 
       // Perform parallel calls for efficiency
       final results = await Future.wait([
-        _apiService.get(ApiEndpoints.trains),
-        _apiService.get(ApiEndpoints.stations),
-        _apiService.get(ApiEndpoints.bookings),
+        _apiService.get(ApiEndpoints.adminTrains),
+        _apiService.get(ApiEndpoints.adminStations),
+        _apiService.get(ApiEndpoints.adminBookings),
       ]);
 
       final trainsData = results[0].data as List;

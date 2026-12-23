@@ -48,8 +48,7 @@ class ManageTrainsView extends GetView<TrainManagementController> {
                     margin: const EdgeInsets.only(bottom: 12),
                     child: ListTile(
                       leading: const Icon(Icons.train),
-                      title: Text(train.trainName),
-                      subtitle: Text('No. ${train.trainNumber} | ${train.trainType}'),
+                      title: Text(train.code),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -120,9 +119,7 @@ class ManageTrainsView extends GetView<TrainManagementController> {
 
   void _showTrainForm(BuildContext context, {TrainModel? train}) {
     final isEditing = train != null;
-    final nameController = TextEditingController(text: train?.trainName);
-    final numberController = TextEditingController(text: train?.trainNumber);
-    final typeController = TextEditingController(text: train?.trainType);
+    final codeController = TextEditingController(text: train?.code);
 
     Get.bottomSheet(
       Container(
@@ -142,29 +139,24 @@ class ManageTrainsView extends GetView<TrainManagementController> {
               ),
               const SizedBox(height: 24),
               TextField(
-                controller: nameController,
-                decoration: const InputDecoration(labelText: 'Train Name', border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: numberController,
-                decoration: const InputDecoration(labelText: 'Train Number', border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: typeController,
-                decoration: const InputDecoration(labelText: 'Train Type (e.g. Express)', border: OutlineInputBorder()),
+                controller: codeController,
+                decoration: const InputDecoration(labelText: 'Train Code', border: OutlineInputBorder()),
               ),
               const SizedBox(height: 32),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () async {
+                    final code = codeController.text.trim();
+                    if (code.isEmpty) {
+                      Get.snackbar('Missing Field', 'Please enter a train code',
+                          snackPosition: SnackPosition.BOTTOM);
+                      return;
+                    }
+
                     final newTrain = TrainModel(
                       id: train?.id ?? 0,
-                      trainName: nameController.text,
-                      trainNumber: numberController.text,
-                      trainType: typeController.text,
+                      code: code,
                     );
 
                     bool success;

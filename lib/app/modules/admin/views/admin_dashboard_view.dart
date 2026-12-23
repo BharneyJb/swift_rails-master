@@ -14,6 +14,13 @@ class AdminDashboardView extends GetView<AdminController> {
       appBar: AppBar(
         title: const Text('Admin Dashboard'),
         centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: 'Sign out',
+            icon: const Icon(Iconsax.logout),
+            onPressed: controller.logout,
+          ),
+        ],
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
@@ -109,8 +116,7 @@ class AdminDashboardView extends GetView<AdminController> {
                 'Fare Management',
                 'Set and update pricing for travel classes',
                 Iconsax.money_send,
-                () => Get.toNamed(
-                    '/admin/fares'), // Route to be added to AppRoutes
+                () => Get.toNamed(AppRoutes.MANAGE_FARES),
               ),
             ],
           ),

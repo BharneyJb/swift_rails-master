@@ -143,6 +143,12 @@ class LoginView extends GetView<AuthController> {
                     ),
                   ],
                 ),
+                Center(
+                  child: TextButton(
+                    onPressed: () => Get.toNamed(AppRoutes.ADMIN_LOGIN),
+                    child: const Text('Staff sign in'),
+                  ),
+                ),
               ],
             ),
           ),

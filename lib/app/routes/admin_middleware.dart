@@ -7,12 +7,12 @@ class AdminMiddleware extends GetMiddleware {
   @override
   RouteSettings? redirect(String? route) {
     final storage = Get.find<StorageService>();
-    final userData = storage.userData;
 
-    // Extract role from stored user data
-    final String role = userData?['role'] ?? 'customer';
+    if (!storage.isLoggedIn) {
+      return const RouteSettings(name: AppRoutes.ADMIN_LOGIN);
+    }
 
-    if (role != 'admin') {
+    if (!storage.isStaff) {
       Get.snackbar(
         'Access Denied',
         'You do not have administrative privileges to access this page.',

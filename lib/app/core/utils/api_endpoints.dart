@@ -9,6 +9,18 @@ class ApiEndpoints {
   static const String verifyOtp = '/verify-otp';
   static const String resetPassword = '/reset-password';
 
+  // Staff Endpoints (need a token from adminLogin)
+  static const String adminLogin = '/admin/login';
+  static const String adminTrains = '/admin/trains';
+  static String adminTrainDetails(int id) => '/admin/trains/$id';
+  static const String adminStations = '/admin/stations';
+  static String adminStationDetails(int id) => '/admin/stations/$id';
+  static const String adminBookings = '/admin/bookings';
+  static String adminCancelBooking(int id) => '/admin/bookings/$id/cancel';
+  static const String adminFaresPricing = '/admin/fares/pricing';
+  static String adminClassPricing(int travelClassId) =>
+      '/admin/fares/pricing/$travelClassId';
+
   // Customer Endpoints
   static const String profile = '/customers';
   static const String updateProfile = '/customers';

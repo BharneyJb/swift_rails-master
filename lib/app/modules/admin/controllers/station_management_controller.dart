@@ -18,7 +18,7 @@ class StationManagementController extends GetxController {
   Future<void> fetchStations() async {
     try {
       isLoading.value = true;
-      final response = await _apiService.get(ApiEndpoints.stations);
+      final response = await _apiService.get(ApiEndpoints.adminStations);
       final List data = response.data;
       stations.assignAll(data.map((e) => StationModel.fromJson(e)).toList());
     } catch (e) {
@@ -32,7 +32,7 @@ class StationManagementController extends GetxController {
   Future<bool> createStation(StationModel station) async {
     try {
       isLoading.value = true;
-      final response = await _apiService.post(ApiEndpoints.stations, data: station.toJson());
+      final response = await _apiService.post(ApiEndpoints.adminStations, data: station.toJson());
       if (response.statusCode == 201 || response.statusCode == 200) {
         await fetchStations();
         return true;
@@ -51,7 +51,7 @@ class StationManagementController extends GetxController {
     try {
       isLoading.value = true;
       final response = await _apiService.put(
-        '/stations/$id',
+        ApiEndpoints.adminStationDetails(id),
         data: station.toJson(),
       );
       if (response.statusCode == 200) {
@@ -71,7 +71,7 @@ class StationManagementController extends GetxController {
   Future<bool> deleteStation(int id) async {
     try {
       isLoading.value = true;
-      final response = await _apiService.delete('/stations/$id');
+      final response = await _apiService.delete(ApiEndpoints.adminStationDetails(id));
       if (response.statusCode == 200 || response.statusCode == 204) {
         await fetchStations();
         return true;

@@ -18,7 +18,7 @@ class FareManagementController extends GetxController {
   Future<void> fetchFares() async {
     try {
       isLoading.value = true;
-      final response = await _apiService.get(ApiEndpoints.fares);
+      final response = await _apiService.get(ApiEndpoints.adminFaresPricing);
       final List data = response.data;
       fares.assignAll(data.map((e) => TravelClassModel.fromJson(e)).toList());
     } catch (e) {
@@ -33,8 +33,11 @@ class FareManagementController extends GetxController {
     try {
       isLoading.value = true;
       final response = await _apiService.put(
-        '/fares/${fare.travelClassId}',
-        data: fare.toJson(),
+        ApiEndpoints.adminClassPricing(fare.travelClassId),
+        data: {
+          'adultAmount': fare.adultAmount,
+          'childAmount': fare.childAmount,
+        },
       );
       if (response.statusCode == 200) {
         await fetchFares();

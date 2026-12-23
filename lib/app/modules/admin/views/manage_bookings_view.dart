@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import '../../../config/theme/app_colors.dart';
 import '../controllers/booking_management_controller.dart';
 
@@ -35,80 +36,109 @@ class ManageBookingsView extends GetView<BookingManagementController> {
           );
         }
 
-        return Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: DataTable(
-                  columnSpacing: 20,
-                  columns: const [
-                    DataColumn(label: Text('ID')),
-                    DataColumn(label: Text('Passenger')),
-                    DataColumn(label: Text('Train')),
-                    DataColumn(label: Text('Date')),
-                    DataColumn(label: Text('Status')),
-                    DataColumn(label: Text('Action')),
-                  ],
-                  rows: controller.bookings.map((booking) {
-                    return DataRow(
-                      cells: [
-                        DataCell(Text(booking['id'].toString())),
-                        DataCell(Text(booking['passenger_name'] ?? 'N/A')),
-                        DataCell(Text(booking['train_name'] ?? 'N/A')),
-                        DataCell(Text(booking['booking_date'] ?? 'N/A')),
-                        DataCell(
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: booking['status'] == 'Confirmed'
-                                  ? Colors.green.withValues(alpha: 0.1)
-                                  : Colors.orange.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              booking['status'] ?? 'Pending',
-                              style: TextStyle(
-                                color: booking['status'] == 'Confirmed' ? Colors.green : Colors.orange,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-                        DataCell(
-                          IconButton(
-                            icon: const Icon(Icons.delete, color: Colors.red),
-                            onPressed: () => _confirmCancel(booking['id']),
-                          ),
-                        ),
-                      ],
-                    );
-                  }).toList(),
-                ),
+        return RefreshIndicator(
+          onRefresh: controller.fetchBookings,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: DataTable(
+                columnSpacing: 20,
+                columns: const [
+                  DataColumn(label: Text('ID')),
+                  DataColumn(label: Text('Passenger')),
+                  DataColumn(label: Text('Train')),
+                  DataColumn(label: Text('Route')),
+                  DataColumn(label: Text('Departure')),
+                  DataColumn(label: Text('Seats')),
+                  DataColumn(label: Text('Total')),
+                  DataColumn(label: Text('Status')),
+                  DataColumn(label: Text('Payment')),
+                  DataColumn(label: Text('Action')),
+                ],
+                rows: controller.bookings.map(_buildRow).toList(),
               ),
             ),
-          ],
+          ),
         );
       }),
     );
   }
 
-  void _confirmCancel(dynamic id) {
+  DataRow _buildRow(dynamic booking) {
+    final departure = DateTime.tryParse(booking['departureTime'] ?? '');
+    final total = booking['totalAmount'] as num?;
+
+    return DataRow(
+      cells: [
+        DataCell(Text(booking['id'].toString())),
+        DataCell(Text(booking['passengerName'] ?? 'N/A')),
+        DataCell(Text(booking['trainName'] ?? 'N/A')),
+        DataCell(Text(
+            '${booking['fromStation'] ?? 'N/A'} to ${booking['toStation'] ?? 'N/A'}')),
+        DataCell(Text(departure == null
+            ? 'N/A'
+            : DateFormat('d MMM yyyy, HH:mm').format(departure.toLocal()))),
+        DataCell(Text(booking['seats'] ?? 'None')),
+        DataCell(Text(total == null
+            ? 'N/A'
+            : '₦${NumberFormat('#,##0').format(total)}')),
+        DataCell(_buildStatus(booking['status'] ?? 'Pending')),
+        DataCell(Text(booking['paymentStatus'] ?? 'unpaid')),
+        DataCell(booking['status'] == 'Cancelled'
+            ? const SizedBox.shrink()
+            : IconButton(
+                tooltip: 'Cancel booking',
+                icon: const Icon(Icons.cancel_outlined, color: Colors.red),
+                onPressed: () => _confirmCancel(booking),
+              )),
+      ],
+    );
+  }
+
+  void _confirmCancel(dynamic booking) {
+    final id = booking['id'] as int;
+    final refundNote = booking['status'] == 'Paid'
+        ? ' It has been paid for, so it will be marked as due a refund. The refund itself is not sent automatically.'
+        : '';
+
     Get.defaultDialog(
       title: 'Cancel Booking',
-      middleText: 'Are you sure you want to cancel booking #$id?',
-      textConfirm: 'Cancel',
-      textCancel: 'No',
+      middleText: 'Are you sure you want to cancel booking #$id?$refundNote',
+      textConfirm: 'Cancel booking',
+      textCancel: 'Keep it',
       confirmTextColor: Colors.white,
       buttonColor: Colors.red,
       onConfirm: () async {
-        final success = await controller.cancelBooking(id as int);
-        if (success) {
-          Get.back();
-          Get.snackbar('Success', 'Booking cancelled successfully');
-        }
+        Get.back();
+        final success = await controller.cancelBooking(id);
+        if (success) Get.snackbar('Success', 'Booking #$id cancelled');
       },
+    );
+  }
+
+  Widget _buildStatus(String status) {
+    final color = switch (status) {
+      'Paid' || 'Confirmed' => Colors.green,
+      'Cancelled' => Colors.red,
+      'Expired' => Colors.grey,
+      _ => Colors.orange,
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        status,
+        style: TextStyle(
+          color: color,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
     );
   }
 }

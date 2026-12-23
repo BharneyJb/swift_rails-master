@@ -153,6 +153,8 @@ class ApiService extends GetxService {
   // navigation to /login (race condition when parallel requests all expire).
   bool _isHandling401 = false;
 
+  static const _loginEndpoints = [ApiEndpoints.login, ApiEndpoints.adminLogin];
+
   String _handleResponseError(Response? response) {
     if (response == null) return 'Unknown error occurred';
 
@@ -160,6 +162,10 @@ class ApiService extends GetxService {
       case 400:
         return response.data['message'] ?? 'Bad request';
       case 401:
+        // A refused login is a wrong email or password, not an expired session
+        if (_loginEndpoints.contains(response.requestOptions.path)) {
+          return 'Incorrect email or password';
+        }
         if (!_isHandling401) {
           _isHandling401 = true;
           _storageService.clearSession();
@@ -172,6 +178,9 @@ class ApiService extends GetxService {
         return 'Access forbidden';
       case 404:
         return 'Resource not found';
+      case 422:
+        final errors = response.data['errors'];
+        return errors is Map ? errors.values.join('\n') : 'Invalid details';
       case 500:
         return 'Server error. Please try again later.';
       default:
