@@ -53,12 +53,8 @@ dependencies:
   firebase_messaging: ^14.7.9
   firebase_analytics: ^10.8.0
 
-  # Payment
-  flutter_paystack: ^1.0.7
-
   # QR Code
   qr_flutter: ^4.1.0
-  qr_code_scanner: ^1.0.1
 
   # UI Components
   flutter_svg: ^2.0.9
@@ -90,6 +86,8 @@ dependencies:
 
   # Lottie Animations
   lottie: ^3.0.0
+
+  # Payment
   paystack_flutter_sdk: ^0.0.1-alpha.2
 
 dev_dependencies:

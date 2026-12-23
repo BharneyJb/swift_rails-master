@@ -58,7 +58,7 @@ Designed with a focus on user experience (UX), the app features smooth animation
   - [Google Fonts](https://pub.dev/packages/google_fonts)
   - [Iconsax](https://pub.dev/packages/iconsax)
   - [Flutter Animate](https://pub.dev/packages/flutter_animate)
-- **Payment**: [Flutter Paystack](https://pub.dev/packages/flutter_paystack)
+- **Payment**: [Paystack Flutter SDK](https://pub.dev/packages/paystack_flutter_sdk)
 
 ## 🏗 Project Architecture
 The project follows a modular **GetX Pattern** structure for scalability and maintainability.
