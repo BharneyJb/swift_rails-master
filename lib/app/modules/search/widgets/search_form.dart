@@ -4,6 +4,7 @@ import '../../../config/theme/app_palette.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/station_model.dart';
 import '../../../widgets/app_empty_state.dart';
+import '../../../widgets/conductor.dart';
 import '../../../widgets/app_widgets.dart';
 import '../../../widgets/route_line.dart';
 import '../controllers/search_controller.dart';
@@ -219,8 +220,7 @@ class _StationPickerState extends State<_StationPicker> {
     }
     if (controller.stationsFailed.value) {
       return AppEmptyState(
-        icon: Icons.wifi_off_rounded,
-        iconColor: p.danger,
+        mood: ConductorMood.sorry,
         title: 'Stations didn\'t load',
         subtitle: 'Check your connection and try again.',
         buttonLabel: 'Try again',

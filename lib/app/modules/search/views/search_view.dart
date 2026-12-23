@@ -4,6 +4,7 @@ import '../../../config/theme/app_palette.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/schedule_model.dart';
 import '../../../widgets/app_empty_state.dart';
+import '../../../widgets/conductor.dart';
 import '../../../widgets/app_widgets.dart';
 import '../../../widgets/schedule_card.dart';
 import '../controllers/search_controller.dart';
@@ -71,8 +72,7 @@ class _SearchViewState extends State<SearchView> {
 
     if (controller.hasError.value) {
       return AppEmptyState(
-        icon: Icons.wifi_off_rounded,
-        iconColor: context.palette.danger,
+        mood: ConductorMood.sorry,
         title: "Couldn't connect to SwyftRails",
         subtitle: 'Check your connection and try again.',
         buttonLabel: 'Try again',
@@ -90,7 +90,7 @@ class _SearchViewState extends State<SearchView> {
     if (trains.isEmpty) {
       final hadTrains = controller.searchResults.isNotEmpty;
       return AppEmptyState(
-        icon: Icons.train_rounded,
+        mood: ConductorMood.sorry,
         title: hadTrains ? 'Today\'s trains have left' : 'No trains that day',
         subtitle: 'Nothing left to book on this route for '
             '${Fmt.day(controller.selectedDate.value)}.',

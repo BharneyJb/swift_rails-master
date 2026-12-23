@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import '../config/theme/app_palette.dart';
+import 'conductor.dart';
 
 /// Reusable empty / error state widget used across the app.
-/// Shows an icon, title, subtitle, and an optional action button.
+/// Shows an icon or the Conductor, title, subtitle, and an optional action button.
 class AppEmptyState extends StatelessWidget {
-  final IconData icon;
+  /// Shown when there is no [mood].
+  final IconData? icon;
+
+  /// Has the Conductor say it.
+  final ConductorMood? mood;
   final Color? iconColor;
   final String title;
   final String subtitle;
@@ -14,14 +19,15 @@ class AppEmptyState extends StatelessWidget {
 
   const AppEmptyState({
     super.key,
-    required this.icon,
+    this.icon,
+    this.mood,
     required this.title,
     required this.subtitle,
     this.iconColor,
     this.buttonLabel,
     this.onButtonTap,
     this.buttonIcon,
-  });
+  }) : assert(icon != null || mood != null);
 
   @override
   Widget build(BuildContext context) {
@@ -32,15 +38,18 @@ class AppEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 76,
-              height: 76,
-              decoration: BoxDecoration(
-                color: p.brandSoft,
-                borderRadius: BorderRadius.circular(24),
+            if (mood != null)
+              Conductor(mood!, size: 88)
+            else
+              Container(
+                width: 76,
+                height: 76,
+                decoration: BoxDecoration(
+                  color: p.brandSoft,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Icon(icon, size: 34, color: iconColor ?? p.brand),
               ),
-              child: Icon(icon, size: 34, color: iconColor ?? p.brand),
-            ),
             const SizedBox(height: 20),
             Text(title,
                 style: context.text.titleLarge, textAlign: TextAlign.center),

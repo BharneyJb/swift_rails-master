@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../../config/theme/app_palette.dart';
+import '../../../widgets/animated_logo.dart';
 import '../controllers/splash_controller.dart';
 
 class SplashView extends GetView<SplashController> {
@@ -53,8 +54,7 @@ class SplashView extends GetView<SplashController> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset('assets/images/logo_stacked.png',
-                      width: 200, semanticLabel: 'SwyftRails'),
+                  const AnimatedLogo(width: 200),
                   const SizedBox(height: 16),
                   Text(
                     'Your Journey, Our Priority',

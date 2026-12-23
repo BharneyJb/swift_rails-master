@@ -4,6 +4,7 @@ import '../../../config/theme/app_palette.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../routes/app_routes.dart';
 import '../../../widgets/app_empty_state.dart';
+import '../../../widgets/conductor.dart';
 import '../../../widgets/app_widgets.dart';
 import '../controllers/booking_controller.dart';
 import '../widgets/booking_summary.dart';
@@ -37,7 +38,7 @@ class _PaymentViewState extends State<PaymentView> {
         // Someone else booked it while this passenger was filling in the form
         if (controller.selectedSeat.value == null) {
           return AppEmptyState(
-            icon: Icons.event_seat_rounded,
+            mood: ConductorMood.sorry,
             title: 'That seat has gone',
             subtitle: 'Your details are saved. Pick another seat to carry on.',
             buttonLabel: 'Choose another seat',

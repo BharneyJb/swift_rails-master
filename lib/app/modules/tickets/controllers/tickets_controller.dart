@@ -41,6 +41,16 @@ class TicketsController extends GetxController {
   Trip? get nextTrip => upcoming
       .firstWhereOrNull((t) => t.status.isPaid && t.departure != null);
 
+  /// A paid trip on its way, or that arrived a short while ago. Goes by the
+  /// timetable, because the server doesn't follow trains.
+  Trip? get currentTrip => past.firstWhereOrNull((t) =>
+      t.isCompleted &&
+      t.arrival != null &&
+      DateTime.now().isBefore(t.arrival!.add(_welcomeFor)));
+
+  /// How long after an arrival the passenger is still welcomed.
+  static const _welcomeFor = Duration(hours: 3);
+
   /// An unpaid booking whose seat is being held.
   Trip? get awaitingPayment => upcoming.firstWhereOrNull(
       (t) => t.heldUntil?.isAfter(DateTime.now()) ?? false);

@@ -23,6 +23,8 @@ class Trip {
 
   bool get hasDeparted => departure?.isBefore(DateTime.now()) ?? false;
 
+  bool get hasArrived => arrival?.isBefore(DateTime.now()) ?? false;
+
   /// The train has left and it was paid for.
   bool get isCompleted => status.isPaid && hasDeparted;
 

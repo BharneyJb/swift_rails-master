@@ -404,6 +404,27 @@ void main() {
     expect(find.text('Refund due for booking #4'), findsOneWidget);
   });
 
+  testWidgets('the Conductor speaks up before, during and after a trip',
+      (tester) async {
+    server.replies['GET /bookings'] = [booking(1, 'Paid', 1)];
+    await openApp(tester);
+    expect(find.text('Your train is nearly here'), findsOneWidget);
+
+    Future<void> now(List<Map<String, dynamic>> bookings) async {
+      server.replies['GET /bookings'] = bookings;
+      await Get.find<TicketsController>().fetchTickets();
+      await tester.pumpAndSettle();
+    }
+
+    await now([booking(1, 'Paid', -1)]);
+    expect(find.text('You\'re on your way to Moniya'), findsOneWidget);
+    await now([booking(1, 'Paid', -3)]);
+    expect(find.text('Welcome to Moniya'), findsOneWidget);
+    // Not hours later, and not for a seat that was never paid for
+    await now([booking(1, 'Paid', -9), booking(2, 'Expired', -3)]);
+    expect(find.text('Welcome to Moniya'), findsNothing);
+  });
+
   testWidgets('dark mode is applied at once and saved', (tester) async {
     await openApp(tester, route: AppRoutes.SETTINGS);
     await tapOn(tester, find.text('Dark'));
