@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../../config/theme/app_palette.dart';
 import '../controllers/onboarding_controller.dart';
+import '../widgets/seat_preview.dart';
 
 class OnboardingView extends GetView<OnboardingController> {
   const OnboardingView({super.key});
@@ -9,59 +11,39 @@ class OnboardingView extends GetView<OnboardingController> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
+    // Loaded early so that no page appears blank while swiping
+    for (final page in controller.pages) {
+      precacheImage(AssetImage(page.image), context);
+    }
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light
+          .copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        body: Column(
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                child: TextButton(
-                  onPressed: controller.skipOnboarding,
-                  child: const Text('Skip'),
-                ),
-              ),
-            ),
             Expanded(
-              child: PageView.builder(
-                controller: controller.pageController,
-                onPageChanged: controller.onPageChanged,
-                itemCount: controller.pages.length,
-                itemBuilder: (context, index) {
-                  final page = controller.pages[index];
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(28),
-                            decoration: BoxDecoration(
-                              // The artwork is drawn for a light background
-                              color: AppPalette.light.brandSoft,
-                              borderRadius: BorderRadius.circular(28),
-                            ),
-                            child: Image.asset(page.image,
-                                fit: BoxFit.contain, excludeFromSemantics: true),
-                          ),
-                        ),
-                        const SizedBox(height: 28),
-                        Text(page.title,
-                            style: context.text.displaySmall,
-                            textAlign: TextAlign.center),
-                        const SizedBox(height: 8),
-                        Text(
-                          page.description,
-                          style:
-                              context.text.bodyLarge?.copyWith(color: p.muted),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
+              child: Stack(
+                children: [
+                  PageView.builder(
+                    controller: controller.pageController,
+                    onPageChanged: controller.onPageChanged,
+                    itemCount: controller.pages.length,
+                    itemBuilder: (context, index) =>
+                        _Page(page: controller.pages[index]),
+                  ),
+                  Positioned(
+                    top: MediaQuery.paddingOf(context).top + 8,
+                    right: 12,
+                    child: TextButton(
+                      onPressed: controller.skipOnboarding,
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        backgroundColor: const Color(0x73120C1E),
+                      ),
+                      child: const Text('Skip'),
                     ),
-                  );
-                },
+                  ),
+                ],
               ),
             ),
             Obx(() => Row(
@@ -83,7 +65,8 @@ class OnboardingView extends GetView<OnboardingController> {
                   ),
                 )),
             Padding(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.fromLTRB(
+                  24, 24, 24, 24 + MediaQuery.paddingOf(context).bottom),
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -100,6 +83,75 @@ class OnboardingView extends GetView<OnboardingController> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _Page extends StatelessWidget {
+  final OnboardingModel page;
+  const _Page({required this.page});
+
+  @override
+  Widget build(BuildContext context) {
+    final image = Image.asset(
+      page.image,
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+      excludeFromSemantics: true,
+    );
+    return Column(
+      children: [
+        Expanded(
+          child: ClipRRect(
+            borderRadius:
+                const BorderRadius.vertical(bottom: Radius.circular(32)),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (MediaQuery.disableAnimationsOf(context))
+                  image
+                else
+                  // Settles slowly, like a camera coming to rest
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 1.1, end: 1),
+                    duration: const Duration(seconds: 5),
+                    curve: Curves.easeOutCubic,
+                    builder: (_, scale, child) =>
+                        Transform.scale(scale: scale, child: child),
+                    child: image,
+                  ),
+                if (page.showsSeats)
+                  const ExcludeSemantics(
+                    child: FractionallySizedBox(
+                      alignment: Alignment(0, 0.86),
+                      widthFactor: 0.8,
+                      heightFactor: 0.54,
+                      child: FittedBox(child: SeatPreview()),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+          child: Column(
+            children: [
+              Text(page.title,
+                  style: context.text.displaySmall,
+                  textAlign: TextAlign.center),
+              const SizedBox(height: 8),
+              Text(
+                page.description,
+                style: context.text.bodyLarge
+                    ?.copyWith(color: context.palette.muted),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

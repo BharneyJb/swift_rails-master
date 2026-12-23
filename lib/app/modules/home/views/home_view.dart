@@ -10,6 +10,7 @@ import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_widgets.dart';
 import '../../../widgets/route_line.dart';
 import '../../../widgets/schedule_card.dart';
+import '../../../widgets/train_backdrop.dart';
 import '../../main/controllers/main_controller.dart';
 import '../../search/controllers/search_controller.dart';
 import '../../search/widgets/search_form.dart';
@@ -55,12 +56,14 @@ class HomeView extends GetView<HomeController> {
             children: [
               Stack(
                 children: [
-                  _Hero(controller: controller, onProfile: () {
-                    _openTab(MainController.profileTab, AppRoutes.PROFILE);
-                  }),
+                  _Hero(
+                      controller: controller,
+                      onProfile: () {
+                        _openTab(MainController.profileTab, AppRoutes.PROFILE);
+                      }),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(
-                        20, _Hero.formTop(context), 20, 0),
+                    padding:
+                        EdgeInsets.fromLTRB(20, _Hero.formTop(context), 20, 0),
                     child: SearchForm(onSearch: _runSearch),
                   ),
                 ],
@@ -160,7 +163,7 @@ class HomeView extends GetView<HomeController> {
   }
 }
 
-/// The purple block behind the top of the page, with the train from the artwork.
+/// The purple block behind the top of the page, with the train at dusk.
 class _Hero extends StatelessWidget {
   final HomeController controller;
   final VoidCallback onProfile;
@@ -185,11 +188,13 @@ class _Hero extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
+          // Ends a little below the top of the search form, which covers the rest
           Positioned(
-            right: -46,
-            top: top + 62,
-            child: ExcludeSemantics(
-                child: Image.asset('assets/images/Train.png', width: 210)),
+            left: 0,
+            right: 0,
+            top: 0,
+            height: formTop(context) + 48,
+            child: const TrainBackdrop(),
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(20, top + 14, 12, 0),
@@ -209,8 +214,8 @@ class _Hero extends StatelessWidget {
                     IconButton(
                       tooltip: 'Notifications',
                       onPressed: () => Get.toNamed(AppRoutes.NOTIFICATIONS),
-                      icon: const Icon(Iconsax.notification,
-                          color: Colors.white),
+                      icon:
+                          const Icon(Iconsax.notification, color: Colors.white),
                     ),
                     Semantics(
                       button: true,
@@ -286,8 +291,7 @@ class _UnpaidBanner extends StatelessWidget {
                   onDone: onExpired,
                   builder: (context, left) => Text(
                     'Your seat to ${trip.to} is held for $left',
-                    style:
-                        context.text.bodySmall?.copyWith(color: p.accentInk),
+                    style: context.text.bodySmall?.copyWith(color: p.accentInk),
                   ),
                 ),
               ],
@@ -314,8 +318,8 @@ class _NextTrip extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                  child: Text('Your next trip',
-                      style: context.text.titleMedium)),
+                  child:
+                      Text('Your next trip', style: context.text.titleMedium)),
               StatusPill('Leaves in ${Fmt.until(trip.departure!)}'),
             ],
           ),

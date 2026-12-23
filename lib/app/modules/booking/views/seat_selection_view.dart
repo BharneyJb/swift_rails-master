@@ -8,6 +8,7 @@ import '../../../data/models/seat_model.dart';
 import '../../../routes/app_routes.dart';
 import '../../../widgets/app_empty_state.dart';
 import '../../../widgets/app_widgets.dart';
+import '../../../widgets/seat_tile.dart';
 import '../controllers/booking_controller.dart';
 
 /// Seats are listed left to right, four to a row: window, aisle, aisle, window.
@@ -83,9 +84,9 @@ class _SeatPickerState extends State<_SeatPicker> {
     }
   }
 
-  bool _hasFree({required bool window}) => widget.coaches.any((c) => c
-      .seats.indexed
-      .any((s) => s.$2.status == 'Available' && _isWindow(s.$1) == window));
+  bool _hasFree({required bool window}) =>
+      widget.coaches.any((c) => c.seats.indexed
+          .any((s) => s.$2.status == 'Available' && _isWindow(s.$1) == window));
 
   @override
   Widget build(BuildContext context) {
@@ -116,8 +117,9 @@ class _SeatPickerState extends State<_SeatPicker> {
               Text('Pick for me:', style: context.text.bodySmall),
               ActionChip(
                 label: const Text('Window'),
-                onPressed:
-                    _hasFree(window: true) ? () => _pickFor(window: true) : null,
+                onPressed: _hasFree(window: true)
+                    ? () => _pickFor(window: true)
+                    : null,
               ),
               ActionChip(
                 label: const Text('Aisle'),
@@ -248,16 +250,9 @@ class _Seat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     return Obx(() {
       final isSelected = controller.selectedSeat.value?.id == seat.id;
       final isFree = seat.status == 'Available';
-
-      final (background, border, ink) = isSelected
-          ? (p.brand, p.brand, p.onBrand)
-          : isFree
-              ? (p.brandSoft, p.brandSoft, p.brand)
-              : (Colors.transparent, p.line, p.muted);
 
       return Semantics(
         button: true,
@@ -274,27 +269,13 @@ class _Seat extends StatelessWidget {
                   controller.selectSeat(seat);
                 }
               : null,
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              height: 42,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: background,
-                border: Border.all(color: border, width: 1.5),
-                // Rounded at the headrest
-                borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(14), bottom: Radius.circular(8)),
-              ),
-              child: isFree || isSelected
-                  ? Text(
-                      seat.code.split('-').last,
-                      style: context.text.labelLarge?.copyWith(color: ink),
-                      textScaler: TextScaler.noScaling,
-                    )
-                  : Icon(Icons.close_rounded, size: 16, color: ink),
-            ),
+          child: SeatTile(
+            label: seat.code.split('-').last,
+            state: isSelected
+                ? SeatState.selected
+                : isFree
+                    ? SeatState.free
+                    : SeatState.taken,
           ),
         ),
       );

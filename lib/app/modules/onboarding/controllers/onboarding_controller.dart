@@ -12,17 +12,18 @@ class OnboardingController extends GetxController {
     OnboardingModel(
       title: 'Book Your Journey',
       description: 'Search and book train tickets easily with just a few taps',
-      image: 'assets/images/Frame.png',
+      image: 'assets/images/station.webp',
     ),
     OnboardingModel(
       title: 'Choose Your Seat',
       description: 'Select your preferred seat from available options',
-      image: 'assets/images/Frame4.png',
+      image: 'assets/images/coach.webp',
+      showsSeats: true,
     ),
     OnboardingModel(
       title: 'Travel with Ease',
       description: 'Get your QR ticket and enjoy a seamless travel experience',
-      image: 'assets/images/Train.png',
+      image: 'assets/images/journey.webp',
     ),
   ];
 
@@ -62,9 +63,13 @@ class OnboardingModel {
   final String description;
   final String image;
 
+  /// Lays the seat map over the image.
+  final bool showsSeats;
+
   OnboardingModel({
     required this.title,
     required this.description,
     required this.image,
+    this.showsSeats = false,
   });
 }

@@ -6,6 +6,7 @@ import '../../../../views/utils/form_validators.dart';
 import '../../../config/theme/app_palette.dart';
 import '../../../routes/app_routes.dart';
 import '../../../widgets/app_widgets.dart';
+import '../../../widgets/train_backdrop.dart';
 import '../controllers/auth_controller.dart';
 
 class LoginView extends StatefulWidget {
@@ -36,19 +37,12 @@ class _LoginViewState extends State<LoginView> {
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   color: p.hero,
-                  borderRadius: const BorderRadius.vertical(
-                      bottom: Radius.circular(28)),
+                  borderRadius:
+                      const BorderRadius.vertical(bottom: Radius.circular(28)),
                 ),
                 child: Stack(
                   children: [
-                    Positioned(
-                      right: -50,
-                      bottom: 6,
-                      child: ExcludeSemantics(
-                        child: Image.asset('assets/images/Train.png',
-                            width: 240),
-                      ),
-                    ),
+                    const Positioned.fill(child: TrainBackdrop()),
                     Positioned(
                       left: 24,
                       top: top + 24,
@@ -100,10 +94,9 @@ class _LoginViewState extends State<LoginView> {
                               hintText: 'Enter your password',
                               prefixIcon: const Icon(Iconsax.lock),
                               suffixIcon: IconButton(
-                                tooltip:
-                                    controller.isLoginPasswordVisible.value
-                                        ? 'Hide password'
-                                        : 'Show password',
+                                tooltip: controller.isLoginPasswordVisible.value
+                                    ? 'Hide password'
+                                    : 'Show password',
                                 icon: Icon(
                                   controller.isLoginPasswordVisible.value
                                       ? Iconsax.eye
@@ -141,8 +134,7 @@ class _LoginViewState extends State<LoginView> {
                       Center(
                         child: TextButton(
                           onPressed: () => Get.toNamed(AppRoutes.ADMIN_LOGIN),
-                          style: TextButton.styleFrom(
-                              foregroundColor: p.muted),
+                          style: TextButton.styleFrom(foregroundColor: p.muted),
                           child: const Text('Staff sign in'),
                         ),
                       ),
