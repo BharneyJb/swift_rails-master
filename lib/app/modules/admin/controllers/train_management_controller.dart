@@ -18,7 +18,7 @@ class TrainManagementController extends GetxController {
   Future<void> fetchTrains() async {
     try {
       isLoading.value = true;
-      final response = await _apiService.get(ApiEndpoints.trains);
+      final response = await _apiService.get(ApiEndpoints.adminTrains);
       final List data = response.data;
       trains.assignAll(data.map((e) => TrainModel.fromJson(e)).toList());
     } catch (e) {
@@ -32,7 +32,7 @@ class TrainManagementController extends GetxController {
   Future<bool> createTrain(TrainModel train) async {
     try {
       isLoading.value = true;
-      final response = await _apiService.post(ApiEndpoints.trains, data: train.toJson());
+      final response = await _apiService.post(ApiEndpoints.adminTrains, data: train.toJson());
       if (response.statusCode == 201 || response.statusCode == 200) {
         await fetchTrains();
         return true;
@@ -51,7 +51,7 @@ class TrainManagementController extends GetxController {
     try {
       isLoading.value = true;
       final response = await _apiService.put(
-        '/trains/$id', // Using direct path as endpoint is generic
+        ApiEndpoints.adminTrainDetails(id),
         data: train.toJson(),
       );
       if (response.statusCode == 200) {
@@ -71,7 +71,7 @@ class TrainManagementController extends GetxController {
   Future<bool> deleteTrain(int id) async {
     try {
       isLoading.value = true;
-      final response = await _apiService.delete('/trains/$id');
+      final response = await _apiService.delete(ApiEndpoints.adminTrainDetails(id));
       if (response.statusCode == 200 || response.statusCode == 204) {
         await fetchTrains();
         return true;

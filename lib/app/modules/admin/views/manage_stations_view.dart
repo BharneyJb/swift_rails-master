@@ -123,7 +123,6 @@ class ManageStationsView extends GetView<StationManagementController> {
     final nameController = TextEditingController(text: station?.name);
     final cityController = TextEditingController(text: station?.city);
     final codeController = TextEditingController(text: station?.code);
-    final addressController = TextEditingController(text: station?.address);
 
     Get.bottomSheet(
       Container(
@@ -157,21 +156,16 @@ class ManageStationsView extends GetView<StationManagementController> {
                 decoration: const InputDecoration(labelText: 'Station Code', border: OutlineInputBorder()),
               ),
               const SizedBox(height: 16),
-              TextField(
-                controller: addressController,
-                decoration: const InputDecoration(labelText: 'Address (Optional)', border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () async {
                     final newStation = StationModel(
                       id: station?.id ?? 0,
-                      name: nameController.text,
-                      city: cityController.text,
-                      code: codeController.text,
-                      address: addressController.text,
+                      name: nameController.text.trim(),
+                      city: cityController.text.trim(),
+                      code: codeController.text.trim(),
                     );
 
                     bool success;

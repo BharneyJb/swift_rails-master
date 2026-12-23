@@ -31,6 +31,8 @@ import '../modules/profile/views/trip_history_view.dart';
 import '../modules/notifications/bindings/notifications_binding.dart';
 import '../modules/notifications/views/notifications_view.dart';
 import '../modules/admin/bindings/admin_binding.dart';
+import '../modules/admin/bindings/admin_login_binding.dart';
+import '../modules/admin/views/admin_login_view.dart';
 import '../modules/admin/views/admin_dashboard_view.dart';
 import '../modules/admin/views/manage_trains_view.dart';
 import '../modules/admin/views/manage_stations_view.dart';
@@ -183,6 +185,12 @@ class AppPages {
     ),
 
     // Admin
+    GetPage(
+      name: AppRoutes.ADMIN_LOGIN,
+      page: () => const AdminLoginView(),
+      binding: AdminLoginBinding(),
+      transition: Transition.rightToLeft,
+    ),
     GetPage(
       name: AppRoutes.ADMIN_DASHBOARD,
       page: () => const AdminDashboardView(),

@@ -18,18 +18,16 @@ class StationModel {
       id: json['id'] ?? 0,
       name: json['name'] ?? '',
       city: json['city'] ?? '',
-      code: json['code'] ?? json['station_code'] ?? '',
+      code: json['stationCode'] ?? json['code'] ?? json['station_code'] ?? '',
       address: json['address'],
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
+      'stationCode': code,
       'name': name,
       'city': city,
-      'code': code,
-      'address': address,
     };
   }
 

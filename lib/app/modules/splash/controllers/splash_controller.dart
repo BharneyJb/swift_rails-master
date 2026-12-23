@@ -41,8 +41,11 @@ class SplashController extends GetxController {
           return;
         }
 
-        debugPrint('SplashController: Navigating to MAIN');
-        Get.offAllNamed(AppRoutes.MAIN);
+        final home = _storageService.isStaff
+            ? AppRoutes.ADMIN_DASHBOARD
+            : AppRoutes.MAIN;
+        debugPrint('SplashController: Navigating to $home');
+        Get.offAllNamed(home);
         return;
       }
 

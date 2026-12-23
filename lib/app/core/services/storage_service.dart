@@ -27,6 +27,11 @@ class StorageService extends GetxService {
   Future<void> saveUserData(Map<String, dynamic> data) => _box.write(_keyUser, data);
   Future<void> removeUserData() => _box.remove(_keyUser);
 
+  // Staff sessions are marked with this role; the server never sends one for
+  // passengers. It only decides which screens to show: the server checks access.
+  static const String adminRole = 'admin';
+  bool get isStaff => userData?['role'] == adminRole;
+
   // First Time
   bool get isFirstTime => _box.read(_keyIsFirstTime) ?? true;
   Future<void> setFirstTime(bool value) => _box.write(_keyIsFirstTime, value);

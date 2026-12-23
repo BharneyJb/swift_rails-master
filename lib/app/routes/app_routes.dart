@@ -36,7 +36,8 @@ abstract class AppRoutes {
   static const NOTIFICATIONS = '/notifications';
   static const SETTINGS = '/settings';
 
-  // Admin Routes (Optional)
+  // Admin Routes
+  static const ADMIN_LOGIN = '/admin/login';
   static const ADMIN_DASHBOARD = '/admin/dashboard';
   static const MANAGE_TRAINS = '/admin/trains';
   static const MANAGE_STATIONS = '/admin/stations';
