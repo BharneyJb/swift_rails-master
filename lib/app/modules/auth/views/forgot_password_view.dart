@@ -5,8 +5,16 @@ import '../../../config/theme/app_palette.dart';
 import '../controllers/auth_controller.dart';
 import '../../../../views/utils/form_validators.dart';
 
-class ForgotPasswordView extends GetView<AuthController> {
+class ForgotPasswordView extends StatefulWidget {
   const ForgotPasswordView({super.key});
+
+  @override
+  State<ForgotPasswordView> createState() => _ForgotPasswordViewState();
+}
+
+class _ForgotPasswordViewState extends State<ForgotPasswordView> {
+  final _formKey = GlobalKey<FormState>();
+  AuthController get controller => Get.find<AuthController>();
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +26,7 @@ class ForgotPasswordView extends GetView<AuthController> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
           child: Form(
-            key: controller.forgotPasswordFormKey,
+            key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -61,7 +69,7 @@ class ForgotPasswordView extends GetView<AuthController> {
                   child: ElevatedButton(
                     onPressed: controller.isForgotPasswordLoading.value
                         ? null
-                        : controller.forgotPassword,
+                        : () => controller.forgotPassword(_formKey),
                     child: controller.isForgotPasswordLoading.value
                         ? const SizedBox(
                             height: 20,

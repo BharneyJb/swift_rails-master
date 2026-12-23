@@ -5,8 +5,16 @@ import '../../../config/theme/app_palette.dart';
 import '../controllers/auth_controller.dart';
 import '../../../../views/utils/form_validators.dart';
 
-class RegisterView extends GetView<AuthController> {
+class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
+
+  @override
+  State<RegisterView> createState() => _RegisterViewState();
+}
+
+class _RegisterViewState extends State<RegisterView> {
+  final _formKey = GlobalKey<FormState>();
+  AuthController get controller => Get.find<AuthController>();
 
   /// Rebuilds a field when the server's error for it changes.
   Widget _field(String name, Widget Function(String? error) builder) =>
@@ -20,7 +28,7 @@ class RegisterView extends GetView<AuthController> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
           child: Form(
-            key: controller.registerFormKey,
+            key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -250,7 +258,7 @@ class RegisterView extends GetView<AuthController> {
                       child: ElevatedButton(
                         onPressed: controller.isRegisterLoading.value
                             ? null
-                            : controller.register,
+                            : () => controller.register(_formKey),
                         child: controller.isRegisterLoading.value
                             ? const SizedBox(
                                 height: 20,
