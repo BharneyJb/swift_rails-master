@@ -1,4 +1,4 @@
-// Copyright 2024 Swift Rails. All rights reserved.
+// Copyright 2024 SwyftRails. All rights reserved.
 
 import 'package:flutter/material.dart';
 

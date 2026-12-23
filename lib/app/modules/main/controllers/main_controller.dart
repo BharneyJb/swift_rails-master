@@ -31,7 +31,7 @@ class MainController extends GetxController {
     if (_lastBackPressTime == null ||
         now.difference(_lastBackPressTime!) > const Duration(seconds: 2)) {
       _lastBackPressTime = now;
-      AppSnack.info('Leaving Swift Rails?', 'Press back again to exit');
+      AppSnack.info('Leaving SwyftRails?', 'Press back again to exit');
       return false;
     }
     return true;

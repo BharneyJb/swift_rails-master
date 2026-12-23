@@ -375,7 +375,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _settingsTile(
                       icon: Icons.no_accounts_outlined,
                       title: 'Close your account',
-                      subtitle: 'If you want to stop using SwiftRails',
+                      subtitle: 'If you want to stop using SwyftRails',
                       onTap: () {},
                       isDestructive: true,
                     ),

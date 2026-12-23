@@ -34,16 +34,16 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  runApp(const SwiftRailsApp());
+  runApp(const SwyftRailsApp());
 }
 
-class SwiftRailsApp extends StatelessWidget {
-  const SwiftRailsApp({super.key});
+class SwyftRailsApp extends StatelessWidget {
+  const SwyftRailsApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
-      title: 'Swift Rails',
+      title: 'SwyftRails',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

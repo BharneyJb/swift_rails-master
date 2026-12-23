@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// The app's colours, one set for light and one for dark. Read them with
-/// `context.palette`. The purple and orange come from the Swift Rails artwork.
+/// `context.palette`. The purple and orange come from the SwyftRails artwork.
 class AppPalette extends ThemeExtension<AppPalette> {
   final Color background;
   final Color surface;

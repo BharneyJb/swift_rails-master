@@ -265,7 +265,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(search.searchResults, isEmpty);
       expect(find.byType(ScheduleCard), findsNothing);
-      expect(find.text("Couldn't connect to Swift Rails"), findsOneWidget);
+      expect(find.text("Couldn't connect to SwyftRails"), findsOneWidget);
     });
 
     testWidgets('stations can be found by city', (tester) async {
