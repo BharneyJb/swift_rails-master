@@ -116,7 +116,7 @@ class _LoginViewState extends State<LoginView> {
                               return null;
                             },
                           )),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 20),
                       Obx(() => BusyButton(
                             label: 'Log in',
                             busy: controller.isLoginLoading.value,

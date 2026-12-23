@@ -8,6 +8,7 @@ import '../../../data/models/trip.dart';
 import '../../../widgets/app_snack.dart';
 import '../../../widgets/app_widgets.dart';
 import '../../../widgets/route_line.dart';
+import '../../../widgets/ticket_shape.dart';
 import '../../search/controllers/search_controller.dart';
 import '../controllers/tickets_controller.dart';
 import '../widgets/trip_card.dart';
@@ -22,11 +23,9 @@ class TicketDetailsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final trip =
-        Trip(ticket ?? (Get.arguments as Map<String, dynamic>?) ?? {});
+    final trip = Trip(ticket ?? (Get.arguments as Map<String, dynamic>?) ?? {});
     final status = trip.status;
     final data = trip.data;
-    final p = context.palette;
 
     return Scaffold(
       appBar: AppBar(
@@ -43,14 +42,8 @@ class TicketDetailsView extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         child: Column(
           children: [
-            Material(
-              color: p.surface,
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-                side: BorderSide(color: p.line),
-              ),
-              child: _TicketHalves(
+            TicketShape(
+              child: TicketHalves(
                 top: Column(
                   children: [
                     Row(
@@ -90,8 +83,7 @@ class TicketDetailsView extends StatelessWidget {
                           : trip.canPay
                               ? 'Amount Due'
                               : 'Amount',
-                      Fmt.money(
-                          double.tryParse('${data['totalAmount']}') ?? 0),
+                      Fmt.money(double.tryParse('${data['totalAmount']}') ?? 0),
                     ),
                   ],
                 ),
@@ -202,8 +194,7 @@ class _UnpaidNotice extends StatelessWidget {
                     style: context.text.displayMedium
                         ?.copyWith(color: p.accentInk)),
                 Text('left to pay before your seat is released',
-                    style: context.text.bodySmall,
-                    textAlign: TextAlign.center),
+                    style: context.text.bodySmall, textAlign: TextAlign.center),
               ],
             ),
           )
@@ -260,72 +251,4 @@ class _UnpaidNotice extends StatelessWidget {
     final cancelled = await Get.find<TicketsController>().cancelBooking(id);
     if (cancelled && context.mounted) Navigator.of(context).pop();
   }
-}
-
-/// The two parts of a ticket, with a dashed tear line between them.
-class _TicketHalves extends StatelessWidget {
-  final Widget top;
-  final Widget bottom;
-  const _TicketHalves({required this.top, required this.bottom});
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Column(
-      children: [
-        Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 16), child: top),
-        SizedBox(
-          height: 24,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: CustomPaint(
-                    size: const Size(double.infinity, 2),
-                    painter: _DashPainter(p.line)),
-              ),
-              for (final side in [-1.0, 1.0])
-                Align(
-                  alignment: Alignment(side, 0),
-                  child: Transform.translate(
-                    offset: Offset(side * 12, 0),
-                    child: Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: p.background,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: p.line),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 22), child: bottom),
-      ],
-    );
-  }
-}
-
-class _DashPainter extends CustomPainter {
-  final Color color;
-  const _DashPainter(this.color);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 2;
-    for (double x = 0; x < size.width; x += 10) {
-      canvas.drawLine(Offset(x, size.height / 2),
-          Offset(x + 5, size.height / 2), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashPainter old) => old.color != color;
 }

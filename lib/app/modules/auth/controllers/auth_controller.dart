@@ -139,9 +139,12 @@ class AuthController extends GetxController {
   /// Registration flow:
   ///  1. POST /register — create account
   ///  2. On success → navigate to LOGIN, pre-fill email
-  Future<void> register(GlobalKey<FormState> formKey) async {
+  ///
+  /// [checkForm] validates every field, shows the first one that is wrong and
+  /// returns true if there is none.
+  Future<void> register(bool Function() checkForm) async {
     registerErrors.clear();
-    if (!_checkRegisterForm(formKey)) return;
+    if (!checkForm()) return;
 
     try {
       isRegisterLoading.value = true;
@@ -178,7 +181,7 @@ class AuthController extends GetxController {
         message = 'Please fix the fields marked in red.';
         // The fields show their errors on the next frame
         await WidgetsBinding.instance.endOfFrame;
-        _checkRegisterForm(formKey);
+        checkForm();
       }
       AppSnack.error(
         'Registration Failed',
@@ -187,21 +190,6 @@ class AuthController extends GetxController {
     } finally {
       isRegisterLoading.value = false;
     }
-  }
-
-  /// Validates every field and scrolls to the first one that is wrong, which
-  /// may be off the screen. Returns true if there is none.
-  bool _checkRegisterForm(GlobalKey<FormState> formKey) {
-    final formState = formKey.currentState;
-    if (formState == null) return false;
-    final invalid = formState.validateGranularly();
-    if (invalid.isEmpty) return true;
-    Scrollable.ensureVisible(
-      invalid.first.context,
-      alignment: 0.1,
-      duration: const Duration(milliseconds: 300),
-    );
-    return false;
   }
 
   String _formatDate(DateTime date) =>

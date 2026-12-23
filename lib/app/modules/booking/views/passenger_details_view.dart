@@ -6,6 +6,7 @@ import '../../../config/theme/app_palette.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../routes/app_routes.dart';
 import '../../../widgets/app_widgets.dart';
+import '../../../widgets/choice_tile.dart';
 import '../controllers/booking_controller.dart';
 import '../widgets/booking_summary.dart';
 
@@ -43,8 +44,7 @@ class _PassengerDetailsViewState extends State<PassengerDetailsView> {
               Row(
                 children: [
                   Expanded(
-                      child: Text('Passenger',
-                          style: context.text.titleLarge)),
+                      child: Text('Passenger', style: context.text.titleLarge)),
                   TextButton.icon(
                     onPressed: controller.useMyDetails,
                     icon: const Icon(Iconsax.user_tick, size: 18),
@@ -53,19 +53,22 @@ class _PassengerDetailsViewState extends State<PassengerDetailsView> {
                 ],
               ),
               const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: Obx(() => SegmentedButton<String>(
-                      showSelectedIcon: false,
-                      segments: const [
-                        ButtonSegment(value: 'Adult', label: Text('Adult')),
-                        ButtonSegment(value: 'Child', label: Text('Child')),
+              Obx(() => Row(
+                    children: [
+                      for (final (index, type)
+                          in const ['Adult', 'Child'].indexed) ...[
+                        if (index > 0) const SizedBox(width: 12),
+                        Expanded(
+                          child: ChoiceTile(
+                            title: type,
+                            subtitle: Fmt.money(controller.priceFor(type)),
+                            isSelected: controller.passengerType.value == type,
+                            onTap: () => controller.passengerType.value = type,
+                          ),
+                        ),
                       ],
-                      selected: {controller.passengerType.value},
-                      onSelectionChanged: (choice) =>
-                          controller.passengerType.value = choice.first,
-                    )),
-              ),
+                    ],
+                  )),
               const SizedBox(height: 16),
               TextFormField(
                 controller: controller.phoneController,
@@ -128,8 +131,7 @@ class _PassengerDetailsViewState extends State<PassengerDetailsView> {
               ),
             ),
             const SizedBox(width: 12),
-            ElevatedButton(
-                onPressed: _continue, child: const Text('Continue')),
+            ElevatedButton(onPressed: _continue, child: const Text('Continue')),
           ],
         ),
       ),

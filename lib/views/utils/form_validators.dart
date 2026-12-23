@@ -242,16 +242,26 @@ class FormValidators {
     final v = value ?? '';
     if (v.isEmpty) return 'Password is required';
     final missing = [
-      if (v.length < 8) 'at least 8 characters',
-      if (!v.contains(RegExp('[A-Z]'))) 'a capital letter',
-      if (!v.contains(RegExp('[a-z]'))) 'a small letter',
-      if (!v.contains(RegExp('[0-9]'))) 'a number',
-      if (!v.contains(RegExp(r'''[-#!$@£%^&*()_+|~=`{}\[\]:";'<>?,./\\ ]''')))
-        'a symbol such as ! or @',
+      for (final rule in passwordRules)
+        if (!rule.isMet(v)) rule.name,
     ];
     if (missing.isEmpty) return null;
     return 'Password needs ${missing.join(', ')}';
   }
+
+  /// What the server asks of a new password.
+  static final List<({String name, bool Function(String) isMet})>
+      passwordRules = [
+    (name: 'at least 8 characters', isMet: (v) => v.length >= 8),
+    (name: 'a capital letter', isMet: (v) => v.contains(RegExp('[A-Z]'))),
+    (name: 'a small letter', isMet: (v) => v.contains(RegExp('[a-z]'))),
+    (name: 'a number', isMet: (v) => v.contains(RegExp('[0-9]'))),
+    (
+      name: 'a symbol such as ! or @',
+      isMet: (v) => v.contains(
+          RegExp(r'''[-#!$@£%^&*()_+|~=`{}\[\]:";'<>?,./\\ ]''')),
+    ),
+  ];
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
 

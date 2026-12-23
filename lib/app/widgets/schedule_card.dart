@@ -14,7 +14,15 @@ class ScheduleCard extends StatelessWidget {
   /// Cheapest adult fare, when it is known.
   final double? fromPrice;
 
-  const ScheduleCard({super.key, required this.schedule, this.fromPrice});
+  /// Set on the quickest of the trains it is listed with.
+  final bool isFastest;
+
+  const ScheduleCard({
+    super.key,
+    required this.schedule,
+    this.fromPrice,
+    this.isFastest = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +71,9 @@ class ScheduleCard extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   if (seats == null)
-                    const SizedBox.shrink()
+                    isFastest
+                        ? const StatusPill('Fastest')
+                        : const SizedBox.shrink()
                   else
                     StatusPill(
                       isFull

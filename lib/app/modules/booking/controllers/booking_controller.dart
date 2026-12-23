@@ -6,6 +6,7 @@ import '../../../core/services/api_service.dart';
 import '../../../core/services/payment_service.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/utils/api_endpoints.dart';
+import '../../../data/models/paid_trip.dart';
 import '../../../data/models/schedule_model.dart';
 import '../../../data/models/seat_model.dart';
 import '../../../data/models/coach_model.dart';
@@ -215,7 +216,7 @@ class BookingController extends GetxController {
 
       final result = await _paymentService.pay(int.parse(bookingId.value));
       if (result.isPaid) {
-        Get.offAllNamed(AppRoutes.PAYMENT_SUCCESS, arguments: bookingId.value);
+        Get.offAllNamed(AppRoutes.PAYMENT_SUCCESS, arguments: _paidTrip);
         return;
       }
 
@@ -236,6 +237,15 @@ class BookingController extends GetxController {
     }
   }
 
+  PaidTrip get _paidTrip => PaidTrip(
+        bookingId: bookingId.value,
+        from: selectedSchedule.value?.from,
+        to: selectedSchedule.value?.to,
+        departure: selectedSchedule.value?.departureTime,
+        arrival: selectedSchedule.value?.arrivalTime,
+        seat: selectedSeat.value?.code,
+      );
+
   /// Shows the unpaid booking on the Home and Tickets tabs.
   void _refreshTickets() {
     if (Get.isRegistered<TicketsController>()) {
@@ -243,10 +253,12 @@ class BookingController extends GetxController {
     }
   }
 
-  double get totalPrice {
-    if (selectedTravelClass.value == null) return 0.0;
-    return passengerType.value == 'Adult'
-        ? selectedTravelClass.value!.adultAmount
-        : selectedTravelClass.value!.childAmount;
+  double get totalPrice => priceFor(passengerType.value);
+
+  /// The fare for an 'Adult' or a 'Child' in the chosen class.
+  double priceFor(String type) {
+    final travelClass = selectedTravelClass.value;
+    if (travelClass == null) return 0.0;
+    return type == 'Adult' ? travelClass.adultAmount : travelClass.childAmount;
   }
 }

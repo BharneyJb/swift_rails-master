@@ -54,11 +54,8 @@ void main() {
     controller.registerConfirmPasswordController.text = 'Passw0rd!x';
   }
 
-  Future<void> submit(WidgetTester tester) async {
-    final button = find.widgetWithText(ElevatedButton, 'Create Account');
-    await tester.ensureVisible(button);
-    await tester.pumpAndSettle();
-    await tester.tap(button);
+  Future<void> press(WidgetTester tester, String label) async {
+    await tester.tap(find.widgetWithText(ElevatedButton, label));
     await tester.pumpAndSettle(const Duration(seconds: 1));
   }
 
@@ -69,29 +66,54 @@ void main() {
     expect(FormValidators.registrationPassword(r'Passw0rd\x'), isNull);
   });
 
-  testWidgets('mistakes are marked and nothing is sent', (tester) async {
+  testWidgets('each step is checked before the next one', (tester) async {
     await openForm(tester);
+    await press(tester, 'Continue');
+    expect(find.text('First name is required'), findsOneWidget);
+    expect(find.text('Please select your date of birth'), findsOneWidget);
+    expect(find.text('Please select gender'), findsOneWidget);
+
     fillIn();
     controller.registerFirstNameController.text = 'Mary Jane';
     controller.registerPasswordController.text = 'Password123';
     controller.registerConfirmPasswordController.text = 'Password123';
-    await submit(tester);
-
-    expect(api.sent, isNull);
+    await tester.pumpAndSettle();
+    await press(tester, 'Continue');
     expect(find.text('Use letters only, with no spaces or hyphens'),
         findsOneWidget);
+
+    controller.registerFirstNameController.text = 'Mary';
+    await press(tester, 'Continue');
+    expect(find.text('Your contact and ID'), findsOneWidget);
+    await press(tester, 'Continue');
+    await press(tester, 'Create account');
     expect(find.text('Password needs a symbol such as ! or @'), findsOneWidget);
-    // Scrolled back up to the first mistake
-    expect(tester.getTopLeft(find.text('First Name')).dy, inInclusiveRange(0, 700));
+    expect(api.sent, isNull);
   });
 
-  testWidgets('the server\'s errors show on their fields until edited',
+  testWidgets('back goes to the step before and keeps what was typed',
       (tester) async {
-    api.error = const ApiException(
-        'x', {'email': 'That email is already in use'});
     await openForm(tester);
     fillIn();
-    await submit(tester);
+    await tester.pumpAndSettle();
+    await press(tester, 'Continue');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('About you'), findsOneWidget);
+    expect(find.text('Ada'), findsOneWidget);
+    expect(find.text('23 May 1995'), findsOneWidget);
+  });
+
+  testWidgets('the server\'s errors open their step and show until edited',
+      (tester) async {
+    api.error =
+        const ApiException('x', {'email': 'That email is already in use'});
+    await openForm(tester);
+    fillIn();
+    await tester.pumpAndSettle();
+    await press(tester, 'Continue');
+    await press(tester, 'Continue');
+    await press(tester, 'Create account');
 
     expect(api.sent!['phone'], '08031234567');
     final message = find.text('That email is already in use');

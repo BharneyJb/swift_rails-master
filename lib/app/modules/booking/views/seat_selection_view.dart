@@ -213,9 +213,10 @@ class _CoachMap extends StatelessWidget {
                   const SizedBox(width: 32)
                 else
                   Expanded(
-                    child: Text(label,
-                        style: context.text.labelSmall,
-                        textAlign: TextAlign.center),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(label, style: context.text.labelSmall),
+                    ),
                   ),
             ],
           ),

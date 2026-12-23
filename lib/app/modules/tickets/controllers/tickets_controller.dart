@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/services/payment_service.dart';
 import '../../../core/utils/api_endpoints.dart';
+import '../../../data/models/paid_trip.dart';
 import '../../../data/models/trip.dart';
 import '../../../routes/app_routes.dart';
 import '../../../widgets/app_snack.dart';
@@ -82,7 +83,16 @@ class TicketsController extends GetxController {
       isPaying.value = true;
       final result = await Get.find<PaymentService>().pay(bookingId);
       if (result.isPaid) {
-        Get.offAllNamed(AppRoutes.PAYMENT_SUCCESS, arguments: bookingId);
+        final trip = trips.firstWhereOrNull((t) => t.id == bookingId);
+        Get.offAllNamed(AppRoutes.PAYMENT_SUCCESS,
+            arguments: PaidTrip(
+              bookingId: '$bookingId',
+              from: trip?.data['fromStation']?.toString(),
+              to: trip?.data['toStation']?.toString(),
+              departure: trip?.departure,
+              arrival: trip?.arrival,
+              seat: trip?.data['seats']?.toString(),
+            ));
         return;
       }
       AppSnack.error('Payment not completed', result.message);
