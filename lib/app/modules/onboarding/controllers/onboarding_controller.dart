@@ -17,12 +17,12 @@ class OnboardingController extends GetxController {
     OnboardingModel(
       title: 'Choose Your Seat',
       description: 'Select your preferred seat from available options',
-      image: 'assets/images/Frame2.png',
+      image: 'assets/images/Frame4.png',
     ),
     OnboardingModel(
       title: 'Travel with Ease',
       description: 'Get your QR ticket and enjoy a seamless travel experience',
-      image: 'assets/images/Frame4.png',
+      image: 'assets/images/Train.png',
     ),
   ];
 

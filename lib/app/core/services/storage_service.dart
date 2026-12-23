@@ -16,6 +16,7 @@ class StorageService extends GetxService {
   static const String _keyIsLoggedIn = 'is_logged_in';
   static const String _keyThemeMode = 'theme_mode';
   static const String _keyLanguage = 'language';
+  static const String _keyRecentSearches = 'recent_searches';
 
   // Auth Token
   String? get token => _box.read(_keyToken);
@@ -48,6 +49,14 @@ class StorageService extends GetxService {
   String get language => _box.read(_keyLanguage) ?? 'en';
   Future<void> saveLanguage(String lang) => _box.write(_keyLanguage, lang);
 
+  // Recent searches, newest first
+  List<Map<String, dynamic>> get recentSearches =>
+      ((_box.read(_keyRecentSearches) as List?) ?? [])
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+  Future<void> saveRecentSearches(List<Map<String, dynamic>> searches) =>
+      _box.write(_keyRecentSearches, searches);
+
   // Clear all data
   Future<void> clearAll() => _box.erase();
 
@@ -59,6 +68,7 @@ class StorageService extends GetxService {
   Future<void> clearSession() async {
     await removeToken();
     await removeUserData();
+    await _box.remove(_keyRecentSearches);
     await setLoggedIn(false);
   }
 }

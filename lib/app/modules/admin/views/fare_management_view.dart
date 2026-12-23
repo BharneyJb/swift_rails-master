@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../config/theme/app_colors.dart';
+import '../../../config/theme/app_palette.dart';
 import '../controllers/fare_management_controller.dart';
 import '../../../data/models/travel_class_model.dart';
 
@@ -23,7 +23,7 @@ class FareManagementView extends GetView<FareManagementController> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.money, size: 64, color: AppColors.textSecondary),
+                Icon(Icons.money, size: 64, color: context.palette.muted),
                 const SizedBox(height: 16),
                 const Text('No fare data available'),
                 const SizedBox(height: 24),
@@ -47,7 +47,7 @@ class FareManagementView extends GetView<FareManagementController> {
                 title: Text(fare.travelClass, style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text('Adult: ₦${fare.adultAmount.toStringAsFixed(0)} | Child: ₦${fare.childAmount.toStringAsFixed(0)}'),
                 trailing: IconButton(
-                  icon: const Icon(Icons.edit, color: AppColors.primary),
+                  icon: Icon(Icons.edit, color: context.palette.brand),
                   onPressed: () => _showFareForm(context, fare),
                 ),
               ),
@@ -65,9 +65,9 @@ class FareManagementView extends GetView<FareManagementController> {
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: context.palette.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -82,13 +82,13 @@ class FareManagementView extends GetView<FareManagementController> {
               TextField(
                 controller: adultController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Adult Amount (₦)', border: OutlineInputBorder()),
+                decoration: const InputDecoration(labelText: 'Adult Amount (₦)'),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: childController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Child Amount (₦)', border: OutlineInputBorder()),
+                decoration: const InputDecoration(labelText: 'Child Amount (₦)'),
               ),
               const SizedBox(height: 32),
               SizedBox(

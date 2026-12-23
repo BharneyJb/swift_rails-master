@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../config/theme/app_colors.dart';
+import '../../../config/theme/app_palette.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../routes/app_routes.dart';
+import '../../../widgets/app_empty_state.dart';
+import '../../../widgets/app_widgets.dart';
 import '../controllers/booking_controller.dart';
+import '../widgets/booking_summary.dart';
 
 class PaymentView extends GetView<BookingController> {
   const PaymentView({super.key});
@@ -10,179 +15,96 @@ class PaymentView extends GetView<BookingController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Confirm Booking'),
+        title: const Text('Check and pay'),
+        bottom: const BookingSteps(3),
       ),
       body: Obx(() {
-        if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+        // Someone else booked it while this passenger was filling in the form
+        if (controller.selectedSeat.value == null) {
+          return AppEmptyState(
+            icon: Icons.event_seat_rounded,
+            title: 'That seat has gone',
+            subtitle: 'Your details are saved. Pick another seat to carry on.',
+            buttonLabel: 'Choose another seat',
+            buttonIcon: const Icon(Icons.event_seat_rounded),
+            onButtonTap: () => Get.until((route) =>
+                route.settings.name == AppRoutes.SEAT_SELECTION ||
+                route.isFirst),
+          );
         }
 
-        return SingleChildScrollView(
+        return ListView(
           padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Final Review',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 24),
-              _buildBookingSummary(context),
-              const SizedBox(height: 32),
-              Text(
-                'Payment Method',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 16),
-              _buildPaymentOption(
-                context,
-                'Card Payment',
-                'Pay with your registered debit/credit card',
-                Icons.credit_card,
-                true,
-              ),
-              const SizedBox(height: 12),
-              _buildPaymentOption(
-                context,
-                'Bank Transfer',
-                'Receive account details for transfer',
-                Icons.account_balance,
-                false,
-              ),
-              const SizedBox(height: 12),
-              _buildPaymentOption(
-                context,
-                'USSD',
-                'Generate USSD code for payment',
-                Icons.dialpad,
-                false,
-              ),
-              const SizedBox(height: 40),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: controller.startPayment,
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: const Text(
-                    'Confirm & Book Now',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      }),
-    );
-  }
-
-  Widget _buildBookingSummary(BuildContext context) {
-    final schedule = controller.selectedSchedule.value;
-    final travelClass = controller.selectedTravelClass.value;
-    final seat = controller.selectedSeat.value;
-    final coach = controller.selectedCoach.value;
-
-    if (schedule == null || travelClass == null || seat == null) {
-      return const Center(child: Text('No booking data available'));
-    }
-
-    return Card(
-      elevation: 0,
-      color: AppColors.primary.withValues(alpha: 0.05),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: AppColors.primary.withValues(alpha: 0.2)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
           children: [
-            _summaryRow(context, 'Train', schedule.trainName),
-            _summaryRow(context, 'Route', '${schedule.from} → ${schedule.to}'),
-            _summaryRow(context, 'Date',
-                schedule.departureTime.toString().split(' ')[0]),
-            _summaryRow(context, 'Class', travelClass.travelClass),
-            _summaryRow(context, 'Coach', coach?.code ?? 'N/A'),
-            _summaryRow(context, 'Seat', seat.code),
-            const Divider(height: 24),
+            BookingSummary(controller: controller),
+            const SizedBox(height: 12),
+            AppPanel(
+              child: Column(
+                children: [
+                  _row(context, 'Passenger', controller.passengerType.value),
+                  _row(context, 'Phone', controller.phone.value),
+                  _row(context, 'Email', controller.email.value),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    child: Divider(),
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                          child:
+                              Text('Total', style: context.text.titleMedium)),
+                      Text(Fmt.money(controller.totalPrice),
+                          style: context.text.headlineMedium),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Total Amount',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  '₦${controller.totalPrice.toStringAsFixed(0)}',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
-                      ),
+                Icon(Icons.lock_outline_rounded,
+                    size: 20, color: context.palette.muted),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Payment opens in Paystack\'s secure window. Your seat is '
+                    'held while you pay, and your ticket appears as soon as '
+                    'the payment is confirmed.',
+                    style: context.text.bodySmall,
+                  ),
                 ),
               ],
             ),
           ],
-        ),
-      ),
+        );
+      }),
+      bottomNavigationBar: Obx(() => controller.selectedSeat.value == null
+          ? const SizedBox.shrink()
+          : ActionBar(
+              child: BusyButton(
+                label: 'Pay ${Fmt.money(controller.totalPrice)}',
+                busy: controller.isLoading.value,
+                onPressed: controller.startPayment,
+              ),
+            )),
     );
   }
 
-  Widget _summaryRow(BuildContext context, String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: AppColors.textSecondary)),
-          Text(value,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w500)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPaymentOption(
-    BuildContext context,
-    String title,
-    String subtitle,
-    IconData icon,
-    bool isSelected,
-  ) {
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: isSelected ? AppColors.primary : AppColors.border,
-          width: isSelected ? 2 : 1,
+  Widget _row(BuildContext context, String label, String value) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Text(label, style: context.text.bodySmall),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(value,
+                  style: context.text.labelLarge,
+                  textAlign: TextAlign.right,
+                  overflow: TextOverflow.ellipsis),
+            ),
+          ],
         ),
-      ),
-      child: ListTile(
-        leading: Icon(icon,
-            color: isSelected ? AppColors.primary : AppColors.textSecondary,
-            size: 28),
-        title: Text(title,
-            style: TextStyle(
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
-        subtitle: Text(subtitle),
-        trailing: isSelected
-            ? const Icon(Icons.check_circle, color: AppColors.primary)
-            : const Icon(Icons.radio_button_unchecked,
-                color: AppColors.textSecondary),
-      ),
-    );
-  }
+      );
 }

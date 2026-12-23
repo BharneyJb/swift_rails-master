@@ -1,20 +1,64 @@
 import 'package:get/get.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../data/models/trip.dart';
+import '../../tickets/controllers/tickets_controller.dart';
 
+enum NoticeKind { payment, departure, refund }
+
+class Notice {
+  final NoticeKind kind;
+  final String title;
+  final String message;
+  final Trip trip;
+  const Notice(this.kind, this.title, this.message, this.trip);
+}
+
+/// Works out what the passenger needs to know from their own bookings. The
+/// server has no notifications of its own.
 class NotificationsController extends GetxController {
-  final RxList notifications = [].obs;
-  final RxBool isLoading = false.obs;
+  final TicketsController tickets = Get.find();
 
+  static const _soon = Duration(hours: 24);
+
+  // Not onInit, which runs while the screen is being built
   @override
-  void onInit() {
-    super.onInit();
-    fetchNotifications();
+  void onReady() {
+    super.onReady();
+    tickets.fetchTickets();
   }
 
-  Future<void> fetchNotifications() async {
-    isLoading.value = true;
-    // Fetch from API
-    await Future.delayed(const Duration(seconds: 1));
-    notifications.value = [];
-    isLoading.value = false;
+  List<Notice> get notices {
+    final now = DateTime.now();
+    final trips = tickets.trips;
+    return [
+      for (final trip in trips)
+        if (trip.canPay && (trip.heldUntil?.isAfter(now) ?? false))
+          Notice(
+            NoticeKind.payment,
+            'Finish paying for your trip to ${trip.to}',
+            'Your seat is held for ${Fmt.until(trip.heldUntil!)}.',
+            trip,
+          ),
+      for (final trip in trips)
+        if (trip.status.isPaid &&
+            !trip.hasDeparted &&
+            trip.departure != null &&
+            trip.departure!.difference(now) < _soon)
+          Notice(
+            NoticeKind.departure,
+            'Your train to ${trip.to} leaves in ${Fmt.until(trip.departure!)}',
+            '${Fmt.day(trip.departure)} at ${Fmt.time(trip.departure)} '
+                'from ${trip.from}.',
+            trip,
+          ),
+      for (final trip in trips)
+        if (trip.status.refundDue)
+          Notice(
+            NoticeKind.refund,
+            'Refund due for booking #${trip.id}',
+            trip.status.explanation,
+            trip,
+          ),
+    ];
   }
 }

@@ -4,12 +4,16 @@ import 'package:get/get.dart';
 import 'package:swyft_rails/app/routes/app_routes.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/services/payment_service.dart';
+import '../../../core/services/storage_service.dart';
 import '../../../core/utils/api_endpoints.dart';
 import '../../../data/models/schedule_model.dart';
 import '../../../data/models/seat_model.dart';
 import '../../../data/models/coach_model.dart';
 import '../../../data/models/travel_class_model.dart';
 import '../../../data/models/booking_model.dart';
+import '../../../data/models/user_model.dart';
+import '../../../widgets/app_snack.dart';
+import '../../tickets/controllers/tickets_controller.dart';
 
 class BookingController extends GetxController {
   final ApiService _apiService = Get.find();
@@ -77,7 +81,7 @@ class BookingController extends GetxController {
       fareOptions
           .assignAll(data.map((e) => TravelClassModel.fromJson(e)).toList());
     } catch (e) {
-      Get.snackbar('Error', e.toString(), snackPosition: SnackPosition.BOTTOM);
+      AppSnack.error('Something went wrong', e.toString());
     } finally {
       isLoading.value = false;
     }
@@ -85,6 +89,12 @@ class BookingController extends GetxController {
 
   /// Stores selected travel class and fetches available seats
   Future<void> selectTravelClass(TravelClassModel travelClass) async {
+    if (selectedTravelClass.value?.travelClassId != travelClass.travelClassId) {
+      // A seat belongs to one class, so it can't be carried over to another
+      selectedSeat.value = null;
+      selectedCoach.value = null;
+      coachesWithSeats.clear();
+    }
     selectedTravelClass.value = travelClass;
     await fetchSeatsForClass();
   }
@@ -108,19 +118,48 @@ class BookingController extends GetxController {
       final List coachesData = response.data['coaches'];
       coachesWithSeats
           .assignAll(coachesData.map((e) => CoachModel.fromJson(e)).toList());
+      _dropSeatIfTaken();
     } catch (e) {
-      Get.snackbar('Error', e.toString(), snackPosition: SnackPosition.BOTTOM);
+      AppSnack.error('Something went wrong', e.toString());
     } finally {
       isLoading.value = false;
     }
   }
 
+  /// Someone else may have booked the chosen seat. A seat held by this customer's own
+  /// booking also shows as taken, so it is kept.
+  void _dropSeatIfTaken() {
+    final seat = selectedSeat.value;
+    if (seat == null || bookingId.value.isNotEmpty) return;
+    final isFree = coachesWithSeats.any((coach) =>
+        coach.seats.any((s) => s.id == seat.id && s.status == 'Available'));
+    if (!isFree) {
+      selectedSeat.value = null;
+      selectedCoach.value = null;
+    }
+  }
+
+  /// Fills in the passenger's details from the signed-in customer's profile.
+  void useMyDetails() {
+    final data = Get.find<StorageService>().userData;
+    if (data == null) return;
+    final user = UserModel.fromJson(data);
+    void fill(TextEditingController field, RxString value, String? saved) {
+      if (saved == null || saved.isEmpty) return;
+      field.text = saved;
+      value.value = saved;
+    }
+
+    fill(phoneController, phone, user.phone);
+    fill(emailController, email, user.email);
+    fill(ninController, nin, user.nin);
+  }
+
   /// Selects a seat if it is Available
   void selectSeat(SeatModel seat) {
     if (seat.status != 'Available') {
-      Get.snackbar('Seat unavailable',
-          'Sorry, ${seat.code} has just been booked. Please select another seat.',
-          snackPosition: SnackPosition.BOTTOM);
+      AppSnack.error('Seat unavailable',
+          'Sorry, ${seat.code} has just been booked. Please select another seat.');
       return;
     }
     selectedSeat.value = seat;
@@ -166,8 +205,7 @@ class BookingController extends GetxController {
   Future<void> startPayment() async {
     if (isLoading.value) return;
     if (selectedSeat.value == null) {
-      Get.snackbar('Error', 'Please select a seat',
-          snackPosition: SnackPosition.BOTTOM);
+      AppSnack.error('No seat chosen', 'Please select a seat');
       return;
     }
 
@@ -181,20 +219,27 @@ class BookingController extends GetxController {
         return;
       }
 
-      Get.snackbar(
+      AppSnack.error(
         'Payment not completed',
         '${result.message}\nYour seat is held for a few minutes. '
             'You can try again here or from My Tickets.',
-        snackPosition: SnackPosition.BOTTOM,
       );
+      _refreshTickets();
     } catch (e) {
       debugPrint('Booking or payment error: $e');
-      Get.snackbar('Payment failed', e.toString(),
-          snackPosition: SnackPosition.BOTTOM);
+      AppSnack.error('Payment failed', e.toString());
       // The seat may have just been taken, so don't leave an old seat map behind
       await fetchSeatsForClass();
+      _refreshTickets();
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  /// Shows the unpaid booking on the Home and Tickets tabs.
+  void _refreshTickets() {
+    if (Get.isRegistered<TicketsController>()) {
+      Get.find<TicketsController>().fetchTickets();
     }
   }
 

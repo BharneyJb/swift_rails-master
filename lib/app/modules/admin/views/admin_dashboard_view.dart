@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../config/theme/app_colors.dart';
+import '../../../config/theme/app_palette.dart';
 import '../../../routes/app_routes.dart';
 import '../controllers/admin_controller.dart';
 import 'package:iconsax/iconsax.dart';
@@ -54,7 +54,7 @@ class AdminDashboardView extends GetView<AdminController> {
                     'Total Trains',
                     controller.totalTrains.value.toString(),
                     Icons.train,
-                    AppColors.primary,
+                    context.palette.brand,
                   ),
                   _buildSummaryCard(
                     context,
@@ -136,7 +136,7 @@ class AdminDashboardView extends GetView<AdminController> {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: context.palette.line),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -155,7 +155,7 @@ class AdminDashboardView extends GetView<AdminController> {
               title,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.palette.muted,
                   ),
             ),
           ],
@@ -179,10 +179,10 @@ class AdminDashboardView extends GetView<AdminController> {
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.1),
+            color: context.palette.brand.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, color: AppColors.primary),
+          child: Icon(icon, color: context.palette.brand),
         ),
         title: Text(
           title,

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../config/theme/app_colors.dart';
+import '../config/theme/app_palette.dart';
 
 /// Reusable empty / error state widget used across the app.
 /// Shows an icon, title, subtitle, and an optional action button.
@@ -25,60 +25,37 @@ class AppEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Icon container
             Container(
-              width: 96,
-              height: 96,
+              width: 76,
+              height: 76,
               decoration: BoxDecoration(
-                color: (iconColor ?? AppColors.textSecondary)
-                    .withValues(alpha: 0.08),
-                shape: BoxShape.circle,
+                color: p.brandSoft,
+                borderRadius: BorderRadius.circular(24),
               ),
-              child: Icon(
-                icon,
-                size: 44,
-                color:
-                    (iconColor ?? AppColors.textSecondary).withValues(alpha: 0.6),
-              ),
+              child: Icon(icon, size: 34, color: iconColor ?? p.brand),
             ),
-            const SizedBox(height: 24),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 20),
+            Text(title,
+                style: context.text.titleLarge, textAlign: TextAlign.center),
+            const SizedBox(height: 6),
             Text(
               subtitle,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                    height: 1.5,
-                  ),
+              style: context.text.bodyMedium?.copyWith(color: p.muted),
               textAlign: TextAlign.center,
             ),
             if (buttonLabel != null && onButtonTap != null) ...[
-              const SizedBox(height: 32),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: onButtonTap,
-                  icon: buttonIcon ?? const Icon(Icons.refresh_rounded),
-                  label: Text(buttonLabel!),
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                  ),
-                ),
+              const SizedBox(height: 22),
+              ElevatedButton.icon(
+                onPressed: onButtonTap,
+                icon: buttonIcon ?? const Icon(Icons.refresh_rounded),
+                label: Text(buttonLabel!),
               ),
             ],
           ],

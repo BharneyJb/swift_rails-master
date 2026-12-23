@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../config/theme/app_colors.dart';
-import '../../../routes/app_routes.dart';
-import '../controllers/booking_controller.dart';
+import '../../../config/theme/app_palette.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../data/models/schedule_model.dart';
+import '../../../data/models/travel_class_model.dart';
+import '../../../routes/app_routes.dart';
+import '../../../widgets/app_empty_state.dart';
+import '../../../widgets/app_snack.dart';
+import '../../../widgets/app_widgets.dart';
+import '../../../widgets/route_line.dart';
+import '../controllers/booking_controller.dart';
 
 class ClassSelectionView extends StatefulWidget {
   const ClassSelectionView({super.key});
@@ -19,113 +25,105 @@ class _ClassSelectionViewState extends State<ClassSelectionView> {
   void initState() {
     super.initState();
     final schedule = Get.arguments as ScheduleModel?;
-    if (schedule != null) {
-      controller.initForSchedule(schedule);
-    } else {
-      Get.snackbar('Error', 'No schedule selected', snackPosition: SnackPosition.BOTTOM);
-      Get.back();
-    }
+    // Not during the first build: this changes what the screen is showing
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (schedule != null) {
+        controller.initForSchedule(schedule);
+      } else {
+        Get.back();
+        AppSnack.error('No train chosen', 'Please choose a train first.');
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Select Travel Class'),
+        title: const Text('Choose a class'),
+        bottom: const BookingSteps(0),
       ),
       body: Obx(() {
-        if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        if (controller.fareOptions.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.info_outline, size: 64, color: AppColors.textSecondary),
-                const SizedBox(height: 16),
-                const Text('No travel classes available'),
-                const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: () => controller.fetchFareOptions(),
-                  child: const Text('Retry'),
-                ),
-              ],
-            ),
-          );
-        }
-
-        return ListView.builder(
+        final schedule = controller.selectedSchedule.value;
+        return ListView(
           padding: const EdgeInsets.all(20),
-          itemCount: controller.fareOptions.length,
-          itemBuilder: (context, index) {
-            final travelClass = controller.fareOptions[index];
-            final isSelected = controller.selectedTravelClass.value == travelClass;
-
-            return Card(
-              margin: const EdgeInsets.only(bottom: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(
-                  color: isSelected ? AppColors.primary : AppColors.border,
-                  width: isSelected ? 2 : 1,
+          children: [
+            if (schedule != null) ...[
+              AppPanel(
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                            child: Text(schedule.trainName,
+                                style: context.text.bodySmall)),
+                        Text(Fmt.day(schedule.departureTime),
+                            style: context.text.labelMedium),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    RouteLine(
+                      from: schedule.from,
+                      to: schedule.to,
+                      departure: schedule.departureTime,
+                      arrival: schedule.arrivalTime,
+                    ),
+                  ],
                 ),
               ),
-              child: InkWell(
-                onTap: () {
-                  controller.selectTravelClass(travelClass);
-                  Get.toNamed(AppRoutes.SEAT_SELECTION);
-                },
-                borderRadius: BorderRadius.circular(16),
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              travelClass.travelClass,
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: isSelected ? AppColors.primary : null,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                const Icon(Icons.person, size: 16, color: AppColors.textSecondary),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Adult: ₦${travelClass.adultAmount.toStringAsFixed(0)}',
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                                const SizedBox(width: 16),
-                                const Icon(Icons.child_care, size: 16, color: AppColors.textSecondary),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Child: ₦${travelClass.childAmount.toStringAsFixed(0)}',
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (isSelected)
-                        const Icon(Icons.check_circle, color: AppColors.primary)
-                      else
-                        const Icon(Icons.radio_button_unchecked, color: AppColors.textSecondary),
-                    ],
-                  ),
-                ),
+              const SizedBox(height: 20),
+            ],
+            if (controller.fareOptions.isNotEmpty)
+              for (final option in controller.fareOptions) _card(option)
+            else if (controller.isLoading.value || schedule == null)
+              const SkeletonCards(height: 96)
+            else
+              AppEmptyState(
+                icon: Icons.event_seat_rounded,
+                title: 'No travel classes to show',
+                subtitle: 'They may not have loaded. Please try again.',
+                buttonLabel: 'Try again',
+                onButtonTap: controller.fetchFareOptions,
               ),
-            );
-          },
+          ],
         );
       }),
+    );
+  }
+
+  Widget _card(TravelClassModel option) {
+    final p = context.palette;
+    final isSelected = controller.selectedTravelClass.value?.travelClassId ==
+        option.travelClassId;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: AppPanel(
+        borderColor: isSelected ? p.brand : null,
+        borderWidth: isSelected ? 2 : 1,
+        onTap: () {
+          controller.selectTravelClass(option);
+          Get.toNamed(AppRoutes.SEAT_SELECTION);
+        },
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(option.travelClass, style: context.text.titleLarge),
+                  const SizedBox(height: 4),
+                  Text('Child ${Fmt.money(option.childAmount)}',
+                      style: context.text.bodySmall),
+                ],
+              ),
+            ),
+            Text(Fmt.money(option.adultAmount),
+                style: context.text.headlineMedium),
+            const SizedBox(width: 10),
+            Icon(Icons.arrow_forward_rounded, size: 20, color: p.brand),
+          ],
+        ),
+      ),
     );
   }
 }

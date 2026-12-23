@@ -47,7 +47,7 @@ class SwiftRailsApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.light,
+      themeMode: AppTheme.modeFrom(Get.find<StorageService>().themeMode),
       initialRoute: AppRoutes.SPLASH,
       getPages: AppPages.pages,
       defaultTransition: Transition.cupertino,

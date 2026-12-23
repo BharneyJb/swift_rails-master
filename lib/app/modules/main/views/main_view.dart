@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
-import '../../../config/theme/app_colors.dart';
 import '../../home/views/home_view.dart';
 import '../../search/views/search_view.dart';
 import '../../tickets/views/my_tickets_view.dart';
@@ -61,35 +60,39 @@ class MainView extends GetView<MainController> {
           index: controller.currentIndex.value,
           children: pages,
         )),
-        bottomNavigationBar: Obx(() => BottomNavigationBar(
-          currentIndex: controller.currentIndex.value,
-          onTap: controller.changePage,
-          type: BottomNavigationBarType.fixed,
-          selectedItemColor: AppColors.primary,
-          unselectedItemColor: AppColors.textSecondary,
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Iconsax.home),
-              activeIcon: Icon(Iconsax.home_15),
-              label: 'Home',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Iconsax.search_normal),
-              activeIcon: Icon(Iconsax.search_normal_1),
-              label: 'Search',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Iconsax.ticket),
-              activeIcon: Icon(Iconsax.ticket_25),
-              label: 'Tickets',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Iconsax.user),
-              activeIcon: Icon(Iconsax.user_octagon5),
-              label: 'Profile',
-            ),
-          ],
-        )),
+        bottomNavigationBar: Obx(() => NavigationBar(
+              selectedIndex: controller.currentIndex.value,
+              onDestinationSelected: (index) {
+                // Tapping the open tab again goes back to its first screen
+                if (index == controller.currentIndex.value) {
+                  _navigatorKeys[index]
+                      .currentState
+                      ?.popUntil((route) => route.isFirst);
+                }
+                controller.changePage(index);
+              },
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Iconsax.home),
+                  selectedIcon: Icon(Iconsax.home_15),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Iconsax.search_normal),
+                  selectedIcon: Icon(Iconsax.search_normal_1),
+                  label: 'Search',
+                ),
+                NavigationDestination(
+                  icon: Icon(Iconsax.ticket),
+                  label: 'Tickets',
+                ),
+                NavigationDestination(
+                  icon: Icon(Iconsax.user),
+                  selectedIcon: Icon(Iconsax.profile_circle5),
+                  label: 'Profile',
+                ),
+              ],
+            )),
       ),
     );
   }

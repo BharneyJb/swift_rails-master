@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
-import '../../../config/theme/app_colors.dart';
+import '../../../config/theme/app_palette.dart';
 import '../controllers/profile_controller.dart';
 import '../../../../views/utils/form_validators.dart';
 
@@ -24,59 +24,37 @@ class EditProfileView extends GetView<ProfileController> {
             children: [
               // ── Avatar ──────────────────────────────────────────────────────
               Center(
-                child: Stack(
-                  children: [
-                    Obx(() {
-                      final user = controller.currentUser.value;
-                      final hasAvatar =
-                          user?.avatar != null && user!.avatar!.isNotEmpty;
-                      return CircleAvatar(
-                        radius: 60,
-                        backgroundColor:
-                            AppColors.primary.withValues(alpha: 0.1),
-                        backgroundImage:
-                            hasAvatar ? NetworkImage(user.avatar!) : null,
-                        child: hasAvatar
-                            ? null
-                            : Text(
-                                user?.initial ?? 'U',
-                                style: const TextStyle(
-                                  color: AppColors.primary,
-                                  fontSize: 48,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                      );
-                    }),
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
-                        ),
-                        child: IconButton(
-                          icon: const Icon(Iconsax.camera,
-                              color: Colors.white, size: 20),
-                          onPressed: controller.pickImage,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                child: Obx(() {
+                  final user = controller.currentUser.value;
+                  final hasAvatar =
+                      user?.avatar != null && user!.avatar!.isNotEmpty;
+                  return CircleAvatar(
+                    radius: 60,
+                    backgroundColor:
+                        context.palette.brand.withValues(alpha: 0.1),
+                    backgroundImage:
+                        hasAvatar ? NetworkImage(user.avatar!) : null,
+                    child: hasAvatar
+                        ? null
+                        : Text(
+                            user?.initial ?? 'U',
+                            style: TextStyle(
+                              color: context.palette.brand,
+                              fontSize: 48,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                  );
+                }),
               ),
               const SizedBox(height: 32),
 
               // ── First Name ──────────────────────────────────────────────────
               TextFormField(
                 controller: controller.firstNameController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'First Name',
-                  prefixIcon: const Icon(Iconsax.user),
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                  prefixIcon: Icon(Iconsax.user),
                 ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) {
@@ -90,11 +68,9 @@ class EditProfileView extends GetView<ProfileController> {
               // ── Surname ─────────────────────────────────────────────────────
               TextFormField(
                 controller: controller.surnameController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Surname',
-                  prefixIcon: const Icon(Iconsax.user),
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                  prefixIcon: Icon(Iconsax.user),
                 ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) {
@@ -108,11 +84,9 @@ class EditProfileView extends GetView<ProfileController> {
               // ── Email ───────────────────────────────────────────────────────
               TextFormField(
                 controller: controller.emailController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Email',
-                  prefixIcon: const Icon(Iconsax.sms),
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                  prefixIcon: Icon(Iconsax.sms),
                 ),
                 keyboardType: TextInputType.emailAddress,
                 validator: FormValidators.email,
@@ -122,11 +96,9 @@ class EditProfileView extends GetView<ProfileController> {
               // ── Phone ───────────────────────────────────────────────────────
               TextFormField(
                 controller: controller.phoneController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Phone Number',
-                  prefixIcon: const Icon(Iconsax.call),
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                  prefixIcon: Icon(Iconsax.call),
                 ),
                 keyboardType: TextInputType.phone,
                 validator: FormValidators.phone,
@@ -138,11 +110,9 @@ class EditProfileView extends GetView<ProfileController> {
                     initialValue: controller.selectedGender.value.isEmpty
                         ? null
                         : controller.selectedGender.value,
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       labelText: 'Gender',
-                      prefixIcon: const Icon(Iconsax.profile_circle),
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                      prefixIcon: Icon(Iconsax.profile_circle),
                     ),
                     items: const [
                       DropdownMenuItem(value: 'Male', child: Text('Male')),
@@ -163,8 +133,6 @@ class EditProfileView extends GetView<ProfileController> {
                     hintText: dob == null
                         ? 'Select date'
                         : '${dob.year}-${dob.month.toString().padLeft(2, '0')}-${dob.day.toString().padLeft(2, '0')}',
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12)),
                   ),
                   controller: TextEditingController(
                     text: dob == null
@@ -189,11 +157,9 @@ class EditProfileView extends GetView<ProfileController> {
               // ── NIN ─────────────────────────────────────────────────────────
               TextFormField(
                 controller: controller.ninController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'NIN (National ID)',
-                  prefixIcon: const Icon(Iconsax.card),
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                  prefixIcon: Icon(Iconsax.card),
                 ),
                 keyboardType: TextInputType.number,
                 maxLength: 11,
@@ -208,21 +174,12 @@ class EditProfileView extends GetView<ProfileController> {
                       onPressed: controller.isUpdating.value
                           ? null
                           : controller.updateProfile,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
                       child: controller.isUpdating.value
                           ? const SizedBox(
                               height: 20,
                               width: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                valueColor:
-                                    AlwaysStoppedAnimation<Color>(Colors.white),
                               ),
                             )
                           : const Text(

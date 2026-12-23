@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../config/theme/app_colors.dart';
+import '../../../config/theme/app_palette.dart';
 import '../controllers/train_management_controller.dart';
 import '../../../data/models/train_model.dart';
 
@@ -23,7 +23,7 @@ class ManageTrainsView extends GetView<TrainManagementController> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.train, size: 64, color: AppColors.textSecondary),
+                Icon(Icons.train, size: 64, color: context.palette.muted),
                 const SizedBox(height: 16),
                 const Text('No trains found'),
                 const SizedBox(height: 24),
@@ -78,7 +78,7 @@ class ManageTrainsView extends GetView<TrainManagementController> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.palette.surface,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.1),
@@ -124,9 +124,9 @@ class ManageTrainsView extends GetView<TrainManagementController> {
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: context.palette.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -140,7 +140,7 @@ class ManageTrainsView extends GetView<TrainManagementController> {
               const SizedBox(height: 24),
               TextField(
                 controller: codeController,
-                decoration: const InputDecoration(labelText: 'Train Code', border: OutlineInputBorder()),
+                decoration: const InputDecoration(labelText: 'Train Code'),
               ),
               const SizedBox(height: 32),
               SizedBox(

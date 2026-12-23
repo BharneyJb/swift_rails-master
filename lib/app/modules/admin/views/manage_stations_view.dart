@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../config/theme/app_colors.dart';
+import '../../../config/theme/app_palette.dart';
 import '../controllers/station_management_controller.dart';
 import '../../../data/models/station_model.dart';
 
@@ -23,7 +23,7 @@ class ManageStationsView extends GetView<StationManagementController> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.location_city, size: 64, color: AppColors.textSecondary),
+                Icon(Icons.location_city, size: 64, color: context.palette.muted),
                 const SizedBox(height: 16),
                 const Text('No stations found'),
                 const SizedBox(height: 24),
@@ -79,7 +79,7 @@ class ManageStationsView extends GetView<StationManagementController> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.palette.surface,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.1),
@@ -127,9 +127,9 @@ class ManageStationsView extends GetView<StationManagementController> {
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: context.palette.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -143,17 +143,17 @@ class ManageStationsView extends GetView<StationManagementController> {
               const SizedBox(height: 24),
               TextField(
                 controller: nameController,
-                decoration: const InputDecoration(labelText: 'Station Name', border: OutlineInputBorder()),
+                decoration: const InputDecoration(labelText: 'Station Name'),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: cityController,
-                decoration: const InputDecoration(labelText: 'City', border: OutlineInputBorder()),
+                decoration: const InputDecoration(labelText: 'City'),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: codeController,
-                decoration: const InputDecoration(labelText: 'Station Code', border: OutlineInputBorder()),
+                decoration: const InputDecoration(labelText: 'Station Code'),
               ),
               const SizedBox(height: 16),
               const SizedBox(height: 16),

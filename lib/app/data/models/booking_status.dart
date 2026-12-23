@@ -11,6 +11,9 @@ class BookingStatus {
 
   bool get isPaid => _status == 'Paid';
 
+  /// Unpaid, and its seat is still held.
+  bool get isPending => _status == 'Pending';
+
   /// An expired booking can still be paid if nobody else took the seat. The server checks.
   bool get canPay => _status == 'Pending' || _status == 'Expired';
 

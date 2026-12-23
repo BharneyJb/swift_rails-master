@@ -152,6 +152,7 @@ class ApiService extends GetxService {
       case DioExceptionType.cancel:
         errorMessage = 'Request cancelled';
         break;
+      case DioExceptionType.connectionError:
       case DioExceptionType.unknown:
         errorMessage = 'No internet connection';
         break;
