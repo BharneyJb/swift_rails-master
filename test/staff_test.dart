@@ -154,7 +154,10 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(ManageBookingsView), findsNothing);
     expect(api.calls, isNot(contains('GET /admin/bookings')));
-    await tester.pumpAndSettle(const Duration(seconds: 5));
+    // Let the message on screen go. Settling in 5 second steps would land on
+    // every blink of the Conductor and never finish.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   test('stations use the server\'s stationCode field both ways', () {

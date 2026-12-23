@@ -46,7 +46,7 @@ class _ConductorState extends State<Conductor> with TickerProviderStateMixin {
     }
     if (_enter.isDismissed) _enter.forward();
     _nextBlink ??= Timer.periodic(
-        const Duration(seconds: 6), (_) => _blink.forward(from: 0));
+        const Duration(seconds: 4), (_) => _blink.forward(from: 0));
   }
 
   @override
