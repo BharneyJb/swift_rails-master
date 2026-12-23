@@ -8,6 +8,10 @@ import '../../../../views/utils/form_validators.dart';
 class RegisterView extends GetView<AuthController> {
   const RegisterView({super.key});
 
+  /// Rebuilds a field when the server's error for it changes.
+  Widget _field(String name, Widget Function(String? error) builder) =>
+      Obx(() => builder(controller.registerErrors[name]));
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -35,33 +39,40 @@ class RegisterView extends GetView<AuthController> {
                 const SizedBox(height: 28),
 
                 // ── First Name ────────────────────────────────────────────────
-                TextFormField(
+                _field('firstName', (error) => TextFormField(
+                      forceErrorText: error,
+                      onChanged: (_) => controller.registerErrors.remove('firstName'),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                   controller: controller.registerFirstNameController,
                   decoration: const InputDecoration(
                     labelText: 'First Name',
                     hintText: 'e.g. John',
                     prefixIcon: Icon(Iconsax.user),
                   ),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'First name is required' : null,
-                ),
+                  validator: FormValidators.registrationName('First name'),
+                )),
                 const SizedBox(height: 16),
 
                 // ── Surname ───────────────────────────────────────────────────
-                TextFormField(
+                _field('surname', (error) => TextFormField(
+                      forceErrorText: error,
+                      onChanged: (_) => controller.registerErrors.remove('surname'),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                   controller: controller.registerSurnameController,
                   decoration: const InputDecoration(
                     labelText: 'Surname',
                     hintText: 'e.g. Doe',
                     prefixIcon: Icon(Iconsax.user),
                   ),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Surname is required' : null,
-                ),
+                  validator: FormValidators.registrationName('Surname'),
+                )),
                 const SizedBox(height: 16),
 
                 // ── Email ─────────────────────────────────────────────────────
-                TextFormField(
+                _field('email', (error) => TextFormField(
+                      forceErrorText: error,
+                      onChanged: (_) => controller.registerErrors.remove('email'),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                   controller: controller.registerEmailController,
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(
@@ -70,11 +81,14 @@ class RegisterView extends GetView<AuthController> {
                     prefixIcon: Icon(Iconsax.sms),
                   ),
                   validator: FormValidators.email,
-                ),
+                )),
                 const SizedBox(height: 16),
 
                 // ── Phone ─────────────────────────────────────────────────────
-                TextFormField(
+                _field('phone', (error) => TextFormField(
+                      forceErrorText: error,
+                      onChanged: (_) => controller.registerErrors.remove('phone'),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                   controller: controller.registerPhoneController,
                   keyboardType: TextInputType.phone,
                   decoration: const InputDecoration(
@@ -82,8 +96,8 @@ class RegisterView extends GetView<AuthController> {
                     hintText: 'e.g. 08012345678',
                     prefixIcon: Icon(Iconsax.call),
                   ),
-                  validator: FormValidators.phone,
-                ),
+                  validator: FormValidators.registrationPhone,
+                )),
                 const SizedBox(height: 16),
 
                 // ── Gender ────────────────────────────────────────────────────
@@ -100,8 +114,12 @@ class RegisterView extends GetView<AuthController> {
                         DropdownMenuItem(
                             value: 'Female', child: Text('Female')),
                       ],
-                      onChanged: (v) =>
-                          controller.registerGender.value = v ?? '',
+                      onChanged: (v) {
+                        controller.registerGender.value = v ?? '';
+                        controller.registerErrors.remove('gender');
+                      },
+                      forceErrorText: controller.registerErrors['gender'],
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       validator: (v) =>
                           (v == null || v.isEmpty) ? 'Please select gender' : null,
                     )),
@@ -115,6 +133,10 @@ class RegisterView extends GetView<AuthController> {
                       : '${dob.year}-${dob.month.toString().padLeft(2, '0')}-${dob.day.toString().padLeft(2, '0')}';
                   return TextFormField(
                     readOnly: true,
+                    forceErrorText: controller.registerErrors['dob'],
+                    validator: (_) => controller.registerDob.value == null
+                        ? 'Please select your date of birth'
+                        : null,
                     decoration: const InputDecoration(
                       labelText: 'Date of Birth',
                       hintText: 'Select date',
@@ -132,6 +154,7 @@ class RegisterView extends GetView<AuthController> {
                       );
                       if (picked != null) {
                         controller.registerDob.value = picked;
+                        controller.registerErrors.remove('dob');
                       }
                     },
                   );
@@ -139,7 +162,10 @@ class RegisterView extends GetView<AuthController> {
                 const SizedBox(height: 16),
 
                 // ── NIN ───────────────────────────────────────────────────────
-                TextFormField(
+                _field('nin', (error) => TextFormField(
+                      forceErrorText: error,
+                      onChanged: (_) => controller.registerErrors.remove('nin'),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                   controller: controller.registerNinController,
                   keyboardType: TextInputType.number,
                   maxLength: 11,
@@ -157,16 +183,21 @@ class RegisterView extends GetView<AuthController> {
                     }
                     return null;
                   },
-                ),
+                )),
                 const SizedBox(height: 16),
 
                 // ── Password ──────────────────────────────────────────────────
                 Obx(() => TextFormField(
+                      forceErrorText: controller.registerErrors['password'],
+                      onChanged: (_) =>
+                          controller.registerErrors.remove('password'),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       controller: controller.registerPasswordController,
                       obscureText: !controller.isRegisterPasswordVisible.value,
                       decoration: InputDecoration(
                         labelText: 'Password',
                         hintText: 'Min 8 chars, upper, lower, number, symbol',
+                        errorMaxLines: 3,
                         prefixIcon: const Icon(Iconsax.lock),
                         suffixIcon: IconButton(
                           icon: Icon(
@@ -178,15 +209,7 @@ class RegisterView extends GetView<AuthController> {
                               controller.toggleRegisterPasswordVisibility,
                         ),
                       ),
-                      validator: (v) {
-                        if (v == null || v.isEmpty) {
-                          return 'Password is required';
-                        }
-                        if (v.length < 8) {
-                          return 'Must be at least 8 characters';
-                        }
-                        return null;
-                      },
+                      validator: FormValidators.registrationPassword,
                     )),
                 const SizedBox(height: 16),
 

@@ -4,6 +4,7 @@ import '../../../core/services/api_service.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/utils/api_endpoints.dart';
 import '../../../routes/app_routes.dart';
+import '../../../../views/utils/form_validators.dart';
 
 class AuthController extends GetxController {
   final ApiService _apiService = Get.find();
@@ -30,6 +31,9 @@ class AuthController extends GetxController {
   final RxBool isRegisterPasswordVisible = false.obs;
   final RxBool isRegisterConfirmPasswordVisible = false.obs;
   final RxBool isRegisterLoading = false.obs;
+
+  /// What the server rejected, by field name. Editing a field clears its entry.
+  final RxMap<String, String> registerErrors = <String, String>{}.obs;
 
   // Forgot Password Form
   final forgotPasswordFormKey = GlobalKey<FormState>();
@@ -142,29 +146,8 @@ class AuthController extends GetxController {
   ///  1. POST /register — create account
   ///  2. On success → navigate to LOGIN, pre-fill email
   Future<void> register() async {
-    if (!registerFormKey.currentState!.validate()) return;
-
-    if (registerDob.value == null) {
-      Get.snackbar(
-        'Missing Field',
-        'Please select your date of birth',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.orange,
-        colorText: Colors.white,
-      );
-      return;
-    }
-
-    if (registerGender.value.isEmpty) {
-      Get.snackbar(
-        'Missing Field',
-        'Please select your gender',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.orange,
-        colorText: Colors.white,
-      );
-      return;
-    }
+    registerErrors.clear();
+    if (!_checkRegisterForm()) return;
 
     try {
       isRegisterLoading.value = true;
@@ -175,7 +158,8 @@ class AuthController extends GetxController {
           'firstName': registerFirstNameController.text.trim(),
           'surname': registerSurnameController.text.trim(),
           'email': registerEmailController.text.trim(),
-          'phone': registerPhoneController.text.trim(),
+          'phone':
+              FormValidators.cleanPhone(registerPhoneController.text),
           'gender': registerGender.value,
           'dob': _formatDate(registerDob.value!),
           'nin': registerNinController.text.trim(),
@@ -197,9 +181,17 @@ class AuthController extends GetxController {
         );
       }
     } catch (e) {
+      var message = e.toString();
+      if (e is ApiException && e.fieldErrors.isNotEmpty) {
+        registerErrors.addAll(e.fieldErrors);
+        message = 'Please fix the fields marked in red.';
+        // The fields show their errors on the next frame
+        await WidgetsBinding.instance.endOfFrame;
+        _checkRegisterForm();
+      }
       Get.snackbar(
         'Registration Failed',
-        e.toString(),
+        message,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red,
         colorText: Colors.white,
@@ -207,6 +199,19 @@ class AuthController extends GetxController {
     } finally {
       isRegisterLoading.value = false;
     }
+  }
+
+  /// Validates every field and scrolls to the first one that is wrong, which
+  /// may be off the screen. Returns true if there is none.
+  bool _checkRegisterForm() {
+    final invalid = registerFormKey.currentState!.validateGranularly();
+    if (invalid.isEmpty) return true;
+    Scrollable.ensureVisible(
+      invalid.first.context,
+      alignment: 0.1,
+      duration: const Duration(milliseconds: 300),
+    );
+    return false;
   }
 
   String _formatDate(DateTime date) =>

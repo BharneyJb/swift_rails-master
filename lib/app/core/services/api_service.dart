@@ -4,6 +4,19 @@ import 'package:get/get.dart' hide Response, FormData, MultipartFile;
 import 'storage_service.dart';
 import '../utils/api_endpoints.dart';
 
+/// What a failed request throws. [toString] is the message to show the user.
+class ApiException implements Exception {
+  final String message;
+
+  /// What the server rejected, by field name (for example `password`).
+  final Map<String, String> fieldErrors;
+
+  const ApiException(this.message, [this.fieldErrors = const {}]);
+
+  @override
+  String toString() => message;
+}
+
 class ApiService extends GetxService {
   late Dio _dio;
   final StorageService _storageService = Get.find();
@@ -124,7 +137,7 @@ class ApiService extends GetxService {
   }
 
   // Handle errors
-  String _handleError(DioException error) {
+  ApiException _handleError(DioException error) {
     String errorMessage = '';
 
     switch (error.type) {
@@ -146,7 +159,12 @@ class ApiService extends GetxService {
         errorMessage = 'Something went wrong';
     }
 
-    return errorMessage;
+    final data = error.response?.data;
+    final errors = data is Map ? data['errors'] : null;
+    return ApiException(errorMessage, {
+      if (errors is Map)
+        for (final entry in errors.entries) '${entry.key}': '${entry.value}',
+    });
   }
 
   // Prevents multiple concurrent 401 errors from each triggering a separate
