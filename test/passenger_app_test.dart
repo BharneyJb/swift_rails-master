@@ -247,7 +247,7 @@ void main() {
       expect(find.text('2 trains · Today'), findsOneWidget);
       expect(find.text('LI-101'), findsNothing);
       expect(search.visibleResults.first.trainName, 'LI-201');
-      await tapOn(tester, find.text('Fastest'));
+      await tapOn(tester, find.text('Fastest').first);
       expect(search.visibleResults.first.trainName, 'LI-305');
 
       expect(storage.recentSearches.single,
@@ -266,6 +266,28 @@ void main() {
       expect(search.searchResults, isEmpty);
       expect(find.byType(ScheduleCard), findsNothing);
       expect(find.text("Couldn't connect to SwyftRails"), findsOneWidget);
+    });
+
+    testWidgets('the form makes way for the trains and can be brought back',
+        (tester) async {
+      await openApp(tester, route: AppRoutes.SEARCH);
+      final search = Get.find<TrainSearchController>();
+      expect(find.text('Where to?'), findsOneWidget);
+      search.selectStation(search.stations[0], isFrom: true);
+      search.selectStation(search.stations[1], isFrom: false);
+      await tapOn(tester, find.text('Search trains'));
+      expect(find.text('Search trains'), findsNothing);
+      expect(find.text('Moniya, Ibadan'), findsOneWidget);
+
+      final now = DateTime.now();
+      final tomorrow = DateTime(now.year, now.month, now.day + 1);
+      await tapOn(tester, find.text('${tomorrow.day}'));
+      expect(search.selectedDate.value, tomorrow);
+      expect(
+          server.calls.where((c) => c.contains('/route/1/3')), hasLength(2));
+
+      await tapOn(tester, find.byTooltip('Edit search'));
+      expect(find.text('Search trains'), findsOneWidget);
     });
 
     testWidgets('stations can be found by city', (tester) async {
@@ -313,6 +335,9 @@ void main() {
     ];
     await tapOn(tester, find.text('Pay ₦3,600'));
     expect(find.text('Payment Successful!'), findsOneWidget);
+    expect(find.text('77'), findsOneWidget);
+    expect(find.text('Moniya'), findsOneWidget);
+    expect(find.text('A-4'), findsOneWidget);
     await tapOn(tester, find.text('View Ticket'));
     expect(find.text('My tickets'), findsOneWidget);
     await tapOn(tester, find.text('Ticket #77'));
@@ -379,6 +404,27 @@ void main() {
     expect(find.text('Refund due for booking #4'), findsOneWidget);
   });
 
+  testWidgets('the Conductor speaks up before, during and after a trip',
+      (tester) async {
+    server.replies['GET /bookings'] = [booking(1, 'Paid', 1)];
+    await openApp(tester);
+    expect(find.text('Your train is nearly here'), findsOneWidget);
+
+    Future<void> now(List<Map<String, dynamic>> bookings) async {
+      server.replies['GET /bookings'] = bookings;
+      await Get.find<TicketsController>().fetchTickets();
+      await tester.pumpAndSettle();
+    }
+
+    await now([booking(1, 'Paid', -1)]);
+    expect(find.text('You\'re on your way to Moniya'), findsOneWidget);
+    await now([booking(1, 'Paid', -3)]);
+    expect(find.text('Welcome to Moniya'), findsOneWidget);
+    // Not hours later, and not for a seat that was never paid for
+    await now([booking(1, 'Paid', -9), booking(2, 'Expired', -3)]);
+    expect(find.text('Welcome to Moniya'), findsNothing);
+  });
+
   testWidgets('dark mode is applied at once and saved', (tester) async {
     await openApp(tester, route: AppRoutes.SETTINGS);
     await tapOn(tester, find.text('Dark'));
@@ -417,5 +463,21 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets('booking fits a small phone with large text (${mode.name})',
+        (tester) async {
+      await openApp(tester,
+          mode: mode, size: const Size(320, 640), textScale: 1.3);
+      await tapOn(tester, find.byType(ScheduleCard));
+      await tapOn(tester, find.text('Business'));
+      await tapOn(tester, find.text('Window').first);
+      await tapOn(tester, find.text('Continue'));
+      await tapOn(tester, find.text('Use my details'));
+      await tapOn(tester, find.text('Child'));
+      await tapOn(tester, find.text('Continue'));
+      await tapOn(tester, find.text('Pay ₦5,000'));
+      expect(find.text('Payment Successful!'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   }
 }

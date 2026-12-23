@@ -7,9 +7,11 @@ import '../../../core/utils/formatters.dart';
 import '../../../data/models/trip.dart';
 import '../../../routes/app_routes.dart';
 import '../../../widgets/app_empty_state.dart';
+import '../../../widgets/conductor.dart';
 import '../../../widgets/app_widgets.dart';
 import '../../../widgets/route_line.dart';
 import '../../../widgets/schedule_card.dart';
+import '../../../widgets/train_backdrop.dart';
 import '../../main/controllers/main_controller.dart';
 import '../../search/controllers/search_controller.dart';
 import '../../search/widgets/search_form.dart';
@@ -22,6 +24,9 @@ class HomeView extends GetView<HomeController> {
 
   /// Trains listed before "Show all" is tapped.
   static const _shortList = 3;
+
+  /// How long before a departure the Conductor speaks up.
+  static const _nearlyHere = Duration(hours: 2);
 
   TicketsController get _tickets => Get.find<TicketsController>();
   TrainSearchController get _search => Get.find<TrainSearchController>();
@@ -55,12 +60,14 @@ class HomeView extends GetView<HomeController> {
             children: [
               Stack(
                 children: [
-                  _Hero(controller: controller, onProfile: () {
-                    _openTab(MainController.profileTab, AppRoutes.PROFILE);
-                  }),
+                  _Hero(
+                      controller: controller,
+                      onProfile: () {
+                        _openTab(MainController.profileTab, AppRoutes.PROFILE);
+                      }),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(
-                        20, _Hero.formTop(context), 20, 0),
+                    padding:
+                        EdgeInsets.fromLTRB(20, _Hero.formTop(context), 20, 0),
                     child: SearchForm(onSearch: _runSearch),
                   ),
                 ],
@@ -92,8 +99,26 @@ class HomeView extends GetView<HomeController> {
   Widget _yourTrips(BuildContext context) {
     final unpaid = _tickets.awaitingPayment;
     final next = _tickets.nextTrip;
+    final current = _tickets.currentTrip;
+    final isNear = next != null &&
+        next.departure!.difference(DateTime.now()) < _nearlyHere;
     return Column(
       children: [
+        if (current != null) ...[
+          ConductorNote(
+            mood:
+                current.hasArrived ? ConductorMood.happy : ConductorMood.hello,
+            title: current.hasArrived
+                ? 'Welcome to ${current.to}'
+                : 'You\'re on your way to ${current.to}',
+            message: current.hasArrived
+                ? 'Thank you for travelling with SwyftRails.'
+                : 'Sit back and enjoy the view. You are due in at '
+                    '${Fmt.time(current.arrival)}.',
+            onTap: () => _openTrip(context, current),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (unpaid != null) ...[
           _UnpaidBanner(
             trip: unpaid,
@@ -102,11 +127,22 @@ class HomeView extends GetView<HomeController> {
           ),
           const SizedBox(height: 12),
         ],
+        if (isNear) ...[
+          ConductorNote(
+            mood: ConductorMood.hello,
+            title: 'Your train is nearly here',
+            message: 'It leaves ${next.from} at ${Fmt.time(next.departure)}. '
+                'Have your ticket ready.',
+            onTap: () => _openTrip(context, next),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (next != null) ...[
           _NextTrip(trip: next, onTap: () => _openTrip(context, next)),
           const SizedBox(height: 12),
         ],
-        if (unpaid != null || next != null) const SizedBox(height: 12),
+        if (unpaid != null || next != null || current != null)
+          const SizedBox(height: 12),
       ],
     );
   }
@@ -160,11 +196,21 @@ class HomeView extends GetView<HomeController> {
   }
 }
 
-/// The purple block behind the top of the page, with the train from the artwork.
+/// The purple block behind the top of the page, with the train at dusk.
 class _Hero extends StatelessWidget {
   final HomeController controller;
   final VoidCallback onProfile;
   const _Hero({required this.controller, required this.onProfile});
+
+  static String _greeting(String? name) {
+    final hour = DateTime.now().hour;
+    final hello = hour < 12
+        ? 'Good morning'
+        : hour < 17
+            ? 'Good afternoon'
+            : 'Good evening';
+    return name == null || name.isEmpty ? hello : '$hello, $name';
+  }
 
   /// Where the search form starts, measured from the top of the screen.
   static double formTop(BuildContext context) =>
@@ -185,11 +231,13 @@ class _Hero extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
+          // Ends a little below the top of the search form, which covers the rest
           Positioned(
-            right: -46,
-            top: top + 62,
-            child: ExcludeSemantics(
-                child: Image.asset('assets/images/Train.png', width: 210)),
+            left: 0,
+            right: 0,
+            top: 0,
+            height: formTop(context) + 48,
+            child: const TrainBackdrop(),
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(20, top + 14, 12, 0),
@@ -198,19 +246,26 @@ class _Hero extends StatelessWidget {
               children: [
                 Row(
                   children: [
+                    const Conductor(ConductorMood.hello, size: 44),
+                    const SizedBox(width: 12),
                     Expanded(
-                      child: Obx(() => Text(
-                            'Hi ${controller.currentUser.value?.firstName.trim().isNotEmpty ?? false ? controller.currentUser.value!.firstName : 'there'}',
-                            style: context.text.titleMedium
-                                ?.copyWith(color: Colors.white),
-                            overflow: TextOverflow.ellipsis,
-                          )),
+                      // Shrinks instead of cutting a long name short
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Obx(() => Text(
+                              _greeting(controller.currentUser.value?.firstName
+                                  .trim()),
+                              style: context.text.titleMedium
+                                  ?.copyWith(color: Colors.white),
+                            )),
+                      ),
                     ),
                     IconButton(
                       tooltip: 'Notifications',
                       onPressed: () => Get.toNamed(AppRoutes.NOTIFICATIONS),
-                      icon: const Icon(Iconsax.notification,
-                          color: Colors.white),
+                      icon:
+                          const Icon(Iconsax.notification, color: Colors.white),
                     ),
                     Semantics(
                       button: true,
@@ -286,8 +341,7 @@ class _UnpaidBanner extends StatelessWidget {
                   onDone: onExpired,
                   builder: (context, left) => Text(
                     'Your seat to ${trip.to} is held for $left',
-                    style:
-                        context.text.bodySmall?.copyWith(color: p.accentInk),
+                    style: context.text.bodySmall?.copyWith(color: p.accentInk),
                   ),
                 ),
               ],
@@ -314,8 +368,8 @@ class _NextTrip extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                  child: Text('Your next trip',
-                      style: context.text.titleMedium)),
+                  child:
+                      Text('Your next trip', style: context.text.titleMedium)),
               StatusPill('Leaves in ${Fmt.until(trip.departure!)}'),
             ],
           ),
@@ -374,8 +428,7 @@ class _TrainListState extends State<_TrainList> {
       }
       if (widget.controller.hasError.value) {
         return AppEmptyState(
-          icon: Icons.wifi_off_rounded,
-          iconColor: context.palette.danger,
+          mood: ConductorMood.sorry,
           title: 'Trains didn\'t load',
           subtitle: 'Check your connection and try again.',
           buttonLabel: 'Try again',
@@ -384,7 +437,7 @@ class _TrainListState extends State<_TrainList> {
       }
       if (trains.isEmpty) {
         return const AppEmptyState(
-          icon: Icons.train_rounded,
+          mood: ConductorMood.hello,
           title: 'No trains to book right now',
           subtitle: 'New trains show up here as soon as they are added.',
         );

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
 import '../../../config/theme/app_palette.dart';
 import '../../../data/models/trip.dart';
 import '../../../routes/app_routes.dart';
 import '../../../widgets/app_empty_state.dart';
+import '../../../widgets/conductor.dart';
 import '../../../widgets/app_widgets.dart';
 import '../../main/controllers/main_controller.dart';
 import '../controllers/tickets_controller.dart';
@@ -67,8 +67,7 @@ class _MyTicketsViewState extends State<MyTicketsView> {
 
     if (controller.hasError.value && !hasTickets) {
       return AppEmptyState(
-        icon: Icons.wifi_off_rounded,
-        iconColor: context.palette.danger,
+        mood: ConductorMood.sorry,
         title: "Couldn't connect to SwyftRails",
         subtitle: 'Check your connection and try again.',
         buttonLabel: 'Try again',
@@ -96,12 +95,12 @@ class _MyTicketsViewState extends State<MyTicketsView> {
               padding: const EdgeInsets.only(top: 48),
               child: _showPast
                   ? const AppEmptyState(
-                      icon: Icons.history_rounded,
+                      mood: ConductorMood.hello,
                       title: 'No past trips',
                       subtitle: 'Trips you have taken show up here.',
                     )
                   : AppEmptyState(
-                      icon: Iconsax.ticket,
+                      mood: ConductorMood.hello,
                       title: 'No upcoming trips',
                       subtitle: 'Book a train and your ticket will be here.',
                       buttonLabel: 'Find a train',

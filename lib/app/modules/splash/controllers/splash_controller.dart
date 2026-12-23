@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../routes/app_routes.dart';
+import '../../../widgets/animated_logo.dart';
 
 class SplashController extends GetxController {
   final StorageService _storageService = Get.find();
@@ -16,7 +17,9 @@ class SplashController extends GetxController {
 
   void _navigateToNextScreen() async {
     debugPrint('SplashController: Showing the logo');
-    await Future.delayed(const Duration(milliseconds: 1200));
+    // Long enough for the logo to finish drawing, and to be read
+    await Future.delayed(
+        AnimatedLogo.duration + const Duration(milliseconds: 300));
     debugPrint('SplashController: Delay completed');
 
     try {

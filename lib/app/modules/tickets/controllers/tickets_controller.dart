@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/services/payment_service.dart';
 import '../../../core/utils/api_endpoints.dart';
+import '../../../data/models/paid_trip.dart';
 import '../../../data/models/trip.dart';
 import '../../../routes/app_routes.dart';
 import '../../../widgets/app_snack.dart';
@@ -39,6 +40,16 @@ class TicketsController extends GetxController {
   /// The next train this passenger has a ticket for.
   Trip? get nextTrip => upcoming
       .firstWhereOrNull((t) => t.status.isPaid && t.departure != null);
+
+  /// A paid trip on its way, or that arrived a short while ago. Goes by the
+  /// timetable, because the server doesn't follow trains.
+  Trip? get currentTrip => past.firstWhereOrNull((t) =>
+      t.isCompleted &&
+      t.arrival != null &&
+      DateTime.now().isBefore(t.arrival!.add(_welcomeFor)));
+
+  /// How long after an arrival the passenger is still welcomed.
+  static const _welcomeFor = Duration(hours: 3);
 
   /// An unpaid booking whose seat is being held.
   Trip? get awaitingPayment => upcoming.firstWhereOrNull(
@@ -82,7 +93,16 @@ class TicketsController extends GetxController {
       isPaying.value = true;
       final result = await Get.find<PaymentService>().pay(bookingId);
       if (result.isPaid) {
-        Get.offAllNamed(AppRoutes.PAYMENT_SUCCESS, arguments: bookingId);
+        final trip = trips.firstWhereOrNull((t) => t.id == bookingId);
+        Get.offAllNamed(AppRoutes.PAYMENT_SUCCESS,
+            arguments: PaidTrip(
+              bookingId: '$bookingId',
+              from: trip?.data['fromStation']?.toString(),
+              to: trip?.data['toStation']?.toString(),
+              departure: trip?.departure,
+              arrival: trip?.arrival,
+              seat: trip?.data['seats']?.toString(),
+            ));
         return;
       }
       AppSnack.error('Payment not completed', result.message);

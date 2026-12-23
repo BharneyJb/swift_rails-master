@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
 import '../../../config/theme/app_palette.dart';
 import '../../../widgets/app_empty_state.dart';
+import '../../../widgets/conductor.dart';
 import '../../../widgets/app_widgets.dart';
 import '../../tickets/views/ticket_details_view.dart';
 import '../controllers/notifications_controller.dart';
@@ -24,8 +24,7 @@ class NotificationsView extends GetView<NotificationsController> {
         }
         if (controller.tickets.hasError.value && notices.isEmpty) {
           return AppEmptyState(
-            icon: Icons.wifi_off_rounded,
-            iconColor: context.palette.danger,
+            mood: ConductorMood.sorry,
             title: 'Couldn\'t check your trips',
             subtitle: 'Check your connection and try again.',
             buttonLabel: 'Try again',
@@ -34,7 +33,7 @@ class NotificationsView extends GetView<NotificationsController> {
         }
         if (notices.isEmpty) {
           return const AppEmptyState(
-            icon: Iconsax.notification,
+            mood: ConductorMood.hello,
             title: 'Nothing new',
             subtitle: 'Unpaid bookings, refunds and trips leaving within a day '
                 'show up here.',
@@ -55,20 +54,22 @@ class NotificationsView extends GetView<NotificationsController> {
 
   Widget _card(BuildContext context, Notice notice) {
     final p = context.palette;
-    final (icon, ink, background) = switch (notice.kind) {
-      NoticeKind.payment => (Icons.timer_outlined, p.accentInk, p.accentSoft),
-      NoticeKind.departure => (Icons.train_rounded, p.brand, p.brandSoft),
-      NoticeKind.refund => (Icons.payments_outlined, p.danger, p.dangerSoft),
+    final sign = switch (notice.kind) {
+      NoticeKind.payment => CircleAvatar(
+          radius: 22,
+          backgroundColor: p.accentSoft,
+          child: Icon(Icons.timer_outlined, color: p.accentInk, size: 22),
+        ),
+      NoticeKind.departure => const Conductor(ConductorMood.hello, size: 44),
+      NoticeKind.arrival => const Conductor(ConductorMood.happy, size: 44),
+      NoticeKind.refund => const Conductor(ConductorMood.sorry, size: 44),
     };
     return AppPanel(
       onTap: () => Get.to(() => TicketDetailsView(ticket: notice.trip.data)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            backgroundColor: background,
-            child: Icon(icon, color: ink, size: 22),
-          ),
+          sign,
           const SizedBox(width: 14),
           Expanded(
             child: Column(

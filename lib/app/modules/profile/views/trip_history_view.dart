@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../config/theme/app_palette.dart';
 import '../../../data/models/trip.dart';
 import '../../../widgets/app_empty_state.dart';
+import '../../../widgets/conductor.dart';
 import '../../../widgets/app_widgets.dart';
 import '../../tickets/controllers/tickets_controller.dart';
 import '../../tickets/views/ticket_details_view.dart';
@@ -27,8 +28,7 @@ class TripHistoryView extends GetView<TicketsController> {
         }
         if (controller.hasError.value && trips.isEmpty) {
           return AppEmptyState(
-            icon: Icons.wifi_off_rounded,
-            iconColor: context.palette.danger,
+            mood: ConductorMood.sorry,
             title: 'Your trips didn\'t load',
             subtitle: 'Check your connection and try again.',
             buttonLabel: 'Try again',
@@ -37,7 +37,7 @@ class TripHistoryView extends GetView<TicketsController> {
         }
         if (trips.isEmpty) {
           return const AppEmptyState(
-            icon: Icons.history_rounded,
+            mood: ConductorMood.hello,
             title: 'No trips yet',
             subtitle: 'After you travel, your trips are listed here.',
           );

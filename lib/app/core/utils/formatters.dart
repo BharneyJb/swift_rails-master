@@ -18,6 +18,10 @@ class Fmt {
         .format(value);
   }
 
+  /// "23 May 1995".
+  static String dayMonthYear(DateTime value) =>
+      DateFormat('d MMM yyyy').format(value);
+
   /// "Today", "Tomorrow", or the date.
   static String day(DateTime? value) {
     if (value == null) return '--';

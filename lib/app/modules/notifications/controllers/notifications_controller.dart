@@ -3,7 +3,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../data/models/trip.dart';
 import '../../tickets/controllers/tickets_controller.dart';
 
-enum NoticeKind { payment, departure, refund }
+enum NoticeKind { payment, departure, arrival, refund }
 
 class Notice {
   final NoticeKind kind;
@@ -51,6 +51,13 @@ class NotificationsController extends GetxController {
                 'from ${trip.from}.',
             trip,
           ),
+      if (tickets.currentTrip case final trip? when trip.hasArrived)
+        Notice(
+          NoticeKind.arrival,
+          'Welcome to ${trip.to}',
+          'Thank you for travelling with SwyftRails.',
+          trip,
+        ),
       for (final trip in trips)
         if (trip.status.refundDue)
           Notice(
