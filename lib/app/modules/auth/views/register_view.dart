@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
-import '../../../config/theme/app_colors.dart';
+import '../../../config/theme/app_palette.dart';
 import '../controllers/auth_controller.dart';
 import '../../../../views/utils/form_validators.dart';
 
@@ -33,7 +33,7 @@ class RegisterView extends GetView<AuthController> {
                 Text(
                   'Create an account to start booking',
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.palette.muted,
                       ),
                 ),
                 const SizedBox(height: 28),
@@ -257,8 +257,6 @@ class RegisterView extends GetView<AuthController> {
                                 width: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                      Colors.white),
                                 ),
                               )
                             : const Text('Create Account'),
@@ -267,8 +265,9 @@ class RegisterView extends GetView<AuthController> {
                 const SizedBox(height: 24),
 
                 // ── Login Link ────────────────────────────────────────────────
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       'Already have an account? ',

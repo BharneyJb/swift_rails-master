@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../../views/utils/form_validators.dart';
-import '../../../config/theme/app_colors.dart';
+import '../../../config/theme/app_palette.dart';
 import '../controllers/admin_login_controller.dart';
 
 class AdminLoginView extends GetView<AdminLoginController> {
@@ -23,7 +23,7 @@ class AdminLoginView extends GetView<AdminLoginController> {
                 Text(
                   'For Swift Rails staff. Passengers should use the main login.',
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.palette.muted,
                       ),
                 ),
                 const SizedBox(height: 32),

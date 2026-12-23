@@ -1,20 +1,35 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:get/get.dart';
+import 'package:swyft_rails/app/modules/auth/views/login_view.dart';
+import 'package:swyft_rails/app/modules/onboarding/views/onboarding_view.dart';
 import 'package:swyft_rails/main.dart';
 
-void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const SwiftRailsApp());
+import 'support/fake_app.dart';
 
-    // Basic smoke test: app widget builds.
-    expect(find.byType(SwiftRailsApp), findsOneWidget);
+void main() {
+  setUpAll(initStorage);
+  setUp(() => startServices());
+  tearDown(Get.reset);
+
+  testWidgets('a new user goes from the logo to onboarding to login',
+      (tester) async {
+    await tester.pumpWidget(const SwiftRailsApp());
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingView), findsOneWidget);
+
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginView), findsOneWidget);
+  });
+
+  testWidgets('the saved appearance is used on start-up', (tester) async {
+    await storage.saveThemeMode('dark');
+    await tester.pumpWidget(const SwiftRailsApp());
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(OnboardingView));
+    expect(Theme.of(context).brightness, Brightness.dark);
   });
 }

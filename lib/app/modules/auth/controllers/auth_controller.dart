@@ -4,6 +4,7 @@ import '../../../core/services/api_service.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/utils/api_endpoints.dart';
 import '../../../routes/app_routes.dart';
+import '../../../widgets/app_snack.dart';
 import '../../../../views/utils/form_validators.dart';
 
 class AuthController extends GetxController {
@@ -112,12 +113,9 @@ class AuthController extends GetxController {
         Get.offAllNamed(AppRoutes.MAIN);
       }
     } catch (e) {
-      Get.snackbar(
+      AppSnack.error(
         'Login Failed',
         e.toString(),
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
       );
     } finally {
       isLoginLoading.value = false;
@@ -172,12 +170,9 @@ class AuthController extends GetxController {
         loginEmailController.text = registerEmailController.text.trim();
 
         Get.offNamed(AppRoutes.LOGIN);
-        Get.snackbar(
+        AppSnack.success(
           'Account Created!',
           'Registration successful. Please log in.',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.green,
-          colorText: Colors.white,
         );
       }
     } catch (e) {
@@ -189,12 +184,9 @@ class AuthController extends GetxController {
         await WidgetsBinding.instance.endOfFrame;
         _checkRegisterForm();
       }
-      Get.snackbar(
+      AppSnack.error(
         'Registration Failed',
         message,
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
       );
     } finally {
       isRegisterLoading.value = false;
@@ -237,20 +229,14 @@ class AuthController extends GetxController {
       // ── MOCK ──────────────────────────────────────────────────────────────
       verificationEmail.value = forgotPasswordEmailController.text.trim();
       Get.toNamed(AppRoutes.VERIFY_OTP);
-      Get.snackbar(
+      AppSnack.info(
         'Dev Mode',
         'OTP bypassed — any 6-digit code accepted',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.orange,
-        colorText: Colors.white,
       );
     } catch (e) {
-      Get.snackbar(
+      AppSnack.error(
         'Error',
         e.toString(),
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
       );
     } finally {
       isForgotPasswordLoading.value = false;
@@ -261,12 +247,9 @@ class AuthController extends GetxController {
 
   Future<void> verifyOtp() async {
     if (otpController.text.length != 6) {
-      Get.snackbar(
+      AppSnack.error(
         'Error',
         'Please enter a valid 6-digit OTP',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
       );
       return;
     }
@@ -276,12 +259,9 @@ class AuthController extends GetxController {
       // ── MOCK ──────────────────────────────────────────────────────────────
       Get.toNamed(AppRoutes.RESET_PASSWORD);
     } catch (e) {
-      Get.snackbar(
+      AppSnack.error(
         'Error',
         e.toString(),
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
       );
     } finally {
       isOtpLoading.value = false;
@@ -297,20 +277,14 @@ class AuthController extends GetxController {
       isResetPasswordLoading.value = true;
       // ── MOCK ──────────────────────────────────────────────────────────────
       Get.offAllNamed(AppRoutes.LOGIN);
-      Get.snackbar(
+      AppSnack.info(
         'Dev Mode',
         'Password reset (backend bypassed)',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.orange,
-        colorText: Colors.white,
       );
     } catch (e) {
-      Get.snackbar(
+      AppSnack.error(
         'Error',
         e.toString(),
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
       );
     } finally {
       isResetPasswordLoading.value = false;

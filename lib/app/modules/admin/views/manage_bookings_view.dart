@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import '../../../config/theme/app_colors.dart';
+import '../../../config/theme/app_palette.dart';
 import '../controllers/booking_management_controller.dart';
 
 class ManageBookingsView extends GetView<BookingManagementController> {
@@ -23,7 +23,7 @@ class ManageBookingsView extends GetView<BookingManagementController> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.book_online, size: 64, color: AppColors.textSecondary),
+                Icon(Icons.book_online, size: 64, color: context.palette.muted),
                 const SizedBox(height: 16),
                 const Text('No bookings found'),
                 const SizedBox(height: 24),

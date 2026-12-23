@@ -28,6 +28,8 @@ import '../modules/profile/bindings/profile_binding.dart';
 import '../modules/profile/views/profile_view.dart';
 import '../modules/profile/views/edit_profile_view.dart';
 import '../modules/profile/views/trip_history_view.dart';
+import '../modules/profile/views/settings_view.dart';
+import '../modules/profile/views/help_view.dart';
 import '../modules/notifications/bindings/notifications_binding.dart';
 import '../modules/notifications/views/notifications_view.dart';
 import '../modules/admin/bindings/admin_binding.dart';
@@ -172,7 +174,17 @@ class AppPages {
     GetPage(
       name: AppRoutes.TRIP_HISTORY,
       page: () => const TripHistoryView(),
-      binding: ProfileBinding(),
+      binding: TicketsBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: AppRoutes.SETTINGS,
+      page: () => const SettingsView(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: AppRoutes.HELP,
+      page: () => const HelpView(),
       transition: Transition.rightToLeft,
     ),
 

@@ -1,439 +1,85 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:intl/intl.dart';
-import '../../../config/theme/app_colors.dart';
+import '../../../config/theme/app_palette.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../data/models/trip.dart';
 import '../../../routes/app_routes.dart';
+import '../../../widgets/app_empty_state.dart';
+import '../../../widgets/app_widgets.dart';
+import '../../../widgets/route_line.dart';
+import '../../../widgets/schedule_card.dart';
 import '../../main/controllers/main_controller.dart';
+import '../../search/controllers/search_controller.dart';
+import '../../search/widgets/search_form.dart';
+import '../../tickets/controllers/tickets_controller.dart';
+import '../../tickets/views/ticket_details_view.dart';
 import '../controllers/home_controller.dart';
 
 class HomeView extends GetView<HomeController> {
   const HomeView({super.key});
 
+  /// Trains listed before "Show all" is tapped.
+  static const _shortList = 3;
+
+  TicketsController get _tickets => Get.find<TicketsController>();
+  TrainSearchController get _search => Get.find<TrainSearchController>();
+
+  void _openTab(int tab, String fallbackRoute) {
+    if (Get.isRegistered<MainController>()) {
+      Get.find<MainController>().changePage(tab);
+    } else {
+      Get.toNamed(fallbackRoute);
+    }
+  }
+
+  void _runSearch() {
+    if (_search.fromStation.value != null && _search.toStation.value != null) {
+      _openTab(MainController.searchTab, AppRoutes.SEARCH);
+    }
+    _search.searchTrains();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Obx(() => controller.isLoading.value
-            ? const Center(child: CircularProgressIndicator())
-            : RefreshIndicator(
-                onRefresh: controller.refreshData,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Header
-                      _buildHeader(context),
-                      const SizedBox(height: 24),
-                      
-                      // Promo Banner
-                      _buildPromoBanner(context),
-                      const SizedBox(height: 32),
-                      
-                      // Quick Actions
-                      _buildQuickActions(context),
-                      const SizedBox(height: 32),
-                      
-                      // Upcoming Schedules
-                      _buildSectionHeader(context, 'Upcoming Trains', () {}),
-                      const SizedBox(height: 16),
-                      _buildSchedulesList(),
-                      const SizedBox(height: 32),
-                      
-                      // Popular Routes
-                      _buildSectionHeader(context, 'Popular Routes', () {}),
-                      const SizedBox(height: 16),
-                      _buildPopularRoutes(),
-                    ],
-                  ),
-                ),
-              )),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Hello,',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            Obx(() => Text(
-              controller.currentUser.value?.fullName ?? 'Guest',
-              style: Theme.of(context).textTheme.headlineMedium,
-            )),
-          ],
-        ),
-        Row(
-          children: [
-            IconButton(
-              onPressed: () => Get.toNamed(AppRoutes.NOTIFICATIONS),
-              icon: const Icon(Iconsax.notification),
-              style: IconButton.styleFrom(
-                backgroundColor: AppColors.backgroundLight,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            GestureDetector(
-              onTap: () {
-                // Navigate to profile tab
-                try {
-                  final mainController = Get.find<MainController>();
-                  mainController.changePage(3);
-                } catch (e) {
-                  // Fallback if MainController not found
-                  Get.toNamed(AppRoutes.PROFILE);
-                }
-              },
-              child: CircleAvatar(
-                radius: 24,
-                backgroundColor: AppColors.primary,
-                child: Obx(() => Text(
-                  controller.currentUser.value?.initial ?? 'G',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                )),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPromoBanner(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Book Your Journey',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Get 20% off on your first booking',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.white70,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: () {
-                    try {
-                      final mainController = Get.find<MainController>();
-                      mainController.changePage(1);
-                    } catch (e) {
-                      // Fallback navigation
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: AppColors.primary,
-                  ),
-                  child: const Text('Book Now'),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 16),
-          Image.asset(
-            'assets/images/Train.png',
-            height: 100,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQuickActions(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildQuickActionCard(
-            context,
-            'Search Trains',
-            Iconsax.search_normal,
-            AppColors.primary,
-            () {
-              try {
-                final mainController = Get.find<MainController>();
-                mainController.changePage(1);
-              } catch (e) {
-                // Fallback navigation
-              }
-            },
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _buildQuickActionCard(
-            context,
-            'My Tickets',
-            Iconsax.ticket,
-            AppColors.secondary,
-            () {
-              try {
-                final mainController = Get.find<MainController>();
-                mainController.changePage(2);
-              } catch (e) {
-                // Fallback navigation
-              }
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildQuickActionCard(
-    BuildContext context,
-    String title,
-    IconData icon,
-    Color color,
-    VoidCallback onTap,
-  ) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.3)),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 32),
-            const SizedBox(height: 8),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                color: color,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSectionHeader(BuildContext context, String title, VoidCallback onSeeAll) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        TextButton(
-          onPressed: onSeeAll,
-          child: const Text('See All'),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSchedulesList() {
-    return Obx(() => controller.upcomingSchedules.isEmpty
-        ? const Center(
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 32),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Iconsax.calendar, size: 48, color: AppColors.textSecondary),
-                  SizedBox(height: 16),
-                  Text(
-                    'No upcoming trains for today',
-                    style: TextStyle(color: AppColors.textSecondary),
-                  ),
-                ],
-              ),
-            ),
-          )
-        : ListView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: controller.upcomingSchedules.length,
-            itemBuilder: (context, index) {
-              final schedule = controller.upcomingSchedules[index];
-              return _buildScheduleCard(context, schedule);
-            },
-          ));
-  }
-
-  Widget _buildScheduleCard(BuildContext context, schedule) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.border),
-      ),
-      child: InkWell(
-        onTap: () => Get.toNamed(AppRoutes.CLASS_SELECTION, arguments: schedule),
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    // White status bar icons over the purple header
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light
+          .copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        body: RefreshIndicator(
+          onRefresh: controller.refreshData,
+          child: ListView(
+            padding: EdgeInsets.zero,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Stack(
                 children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        const Icon(Iconsax.bus, size: 18, color: AppColors.primary),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            schedule.trainName,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AppColors.success.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'Book Now',
-                      style: TextStyle(
-                        color: AppColors.success,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          schedule.from,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                        ),
-                        Text(
-                          DateFormat('do MMM, HH:mm').format(schedule.departureTime),
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  _Hero(controller: controller, onProfile: () {
+                    _openTab(MainController.profileTab, AppRoutes.PROFILE);
+                  }),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Column(
-                      children: [
-                        const Icon(Iconsax.arrow_right_3, color: AppColors.primary),
-                        Container(
-                          height: 1,
-                          width: 40,
-                          color: AppColors.border,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          schedule.to,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                        ),
-                        Text(
-                          DateFormat('HH:mm').format(schedule.arrivalTime),
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
+                    padding: EdgeInsets.fromLTRB(
+                        20, _Hero.formTop(context), 20, 0),
+                    child: SearchForm(onSearch: _runSearch),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              const Divider(height: 1, color: AppColors.border),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Iconsax.timer, size: 16, color: AppColors.textSecondary),
-                      const SizedBox(width: 4),
-                      Text(
-                        schedule.duration,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      const Icon(Icons.event_seat, size: 14, color: AppColors.success),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${schedule.availableSeats} seat${schedule.availableSeats == 1 ? '' : 's'} left',
-                        style: const TextStyle(
-                          color: AppColors.success,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Obx(() => _yourTrips(context)),
+                    Text('Leaving soon', style: context.text.titleLarge),
+                    const SizedBox(height: 12),
+                    _TrainList(
+                        controller: controller,
+                        search: _search,
+                        shortList: _shortList),
+                    Obx(() => _routes(context)),
+                  ],
+                ),
               ),
             ],
           ),
@@ -442,85 +88,322 @@ class HomeView extends GetView<HomeController> {
     );
   }
 
-  Widget _buildPopularRoutes() {
-    return Obx(() => controller.popularRoutes.isEmpty
-        ? const Center(child: Text('No popular routes'))
-        : SizedBox(
-            height: 200,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: controller.popularRoutes.length,
-              itemBuilder: (context, index) {
-                final route = controller.popularRoutes[index];
-                return _buildPopularRouteCard(route);
-              },
-            ),
-          ));
+  /// The booking to pay for and the next train, when there are any.
+  Widget _yourTrips(BuildContext context) {
+    final unpaid = _tickets.awaitingPayment;
+    final next = _tickets.nextTrip;
+    return Column(
+      children: [
+        if (unpaid != null) ...[
+          _UnpaidBanner(
+            trip: unpaid,
+            onTap: () => _openTrip(context, unpaid),
+            onExpired: _tickets.fetchTickets,
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (next != null) ...[
+          _NextTrip(trip: next, onTap: () => _openTrip(context, next)),
+          const SizedBox(height: 12),
+        ],
+        if (unpaid != null || next != null) const SizedBox(height: 12),
+      ],
+    );
   }
 
-  Widget _buildPopularRouteCard(route) {
+  void _openTrip(BuildContext context, Trip trip) {
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => TicketDetailsView(ticket: trip.data)));
+  }
+
+  Widget _routes(BuildContext context) {
+    final p = context.palette;
+    if (controller.routes.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 16),
+        Text('Routes', style: context.text.titleLarge),
+        const SizedBox(height: 12),
+        AppPanel(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (final (index, route) in controller.routes.indexed) ...[
+                if (index > 0) const Divider(indent: 18, endIndent: 18),
+                ListTile(
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+                  title: Text('${route.from} → ${route.to}',
+                      style: context.text.titleMedium),
+                  subtitle: Text(
+                      '${route.trains} train${route.trains == 1 ? '' : 's'} · '
+                      'next ${Fmt.day(route.nextDeparture)}, '
+                      '${Fmt.time(route.nextDeparture)}'),
+                  trailing: Icon(Icons.arrow_forward_rounded,
+                      size: 20, color: p.brand),
+                  onTap: () {
+                    _openTab(MainController.searchTab, AppRoutes.SEARCH);
+                    _search.searchByCriteria(
+                      fromName: route.from,
+                      toName: route.to,
+                      date: route.nextDeparture,
+                    );
+                  },
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The purple block behind the top of the page, with the train from the artwork.
+class _Hero extends StatelessWidget {
+  final HomeController controller;
+  final VoidCallback onProfile;
+  const _Hero({required this.controller, required this.onProfile});
+
+  /// Where the search form starts, measured from the top of the screen.
+  static double formTop(BuildContext context) =>
+      MediaQuery.paddingOf(context).top +
+      94 +
+      MediaQuery.textScalerOf(context).scale(64);
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final top = MediaQuery.paddingOf(context).top;
     return Container(
-      width: 280,
-      margin: const EdgeInsets.only(right: 12),
-      child: Card(
-        child: InkWell(
-          onTap: () => Get.toNamed(AppRoutes.SEAT_SELECTION, arguments: route),
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
+      height: formTop(context) + 96,
+      decoration: BoxDecoration(
+        color: p.hero,
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Positioned(
+            right: -46,
+            top: top + 62,
+            child: ExcludeSemantics(
+                child: Image.asset('assets/images/Train.png', width: 210)),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(20, top + 14, 12, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Flexible(
-                      child: Text(
-                        '${route.from} → ${route.to}',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                    Expanded(
+                      child: Obx(() => Text(
+                            'Hi ${controller.currentUser.value?.firstName.trim().isNotEmpty ?? false ? controller.currentUser.value!.firstName : 'there'}',
+                            style: context.text.titleMedium
+                                ?.copyWith(color: Colors.white),
+                            overflow: TextOverflow.ellipsis,
+                          )),
+                    ),
+                    IconButton(
+                      tooltip: 'Notifications',
+                      onPressed: () => Get.toNamed(AppRoutes.NOTIFICATIONS),
+                      icon: const Icon(Iconsax.notification,
+                          color: Colors.white),
+                    ),
+                    Semantics(
+                      button: true,
+                      label: 'Your profile',
+                      excludeSemantics: true,
+                      child: InkResponse(
+                        onTap: onProfile,
+                        radius: 28,
+                        child: Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: CircleAvatar(
+                            radius: 18,
+                            backgroundColor: p.accent,
+                            child: Obx(() => Text(
+                                  controller.currentUser.value?.initial ?? 'G',
+                                  style: context.text.titleMedium?.copyWith(
+                                      color: const Color(0xFF2B1600)),
+                                )),
+                          ),
                         ),
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const Icon(Iconsax.heart, size: 20, color: AppColors.textSecondary),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  route.trainName,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 14,
+                SizedBox(
+                  height: MediaQuery.textScalerOf(context).scale(64),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.topLeft,
+                    child: Text(
+                      'Where are\nyou going?',
+                      style: context.text.displaySmall
+                          ?.copyWith(color: Colors.white, height: 1.15),
+                    ),
                   ),
-                ),
-                const Spacer(),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      route.duration,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 14,
-                      ),
-                    ),
-                    Text(
-                      '₦${route.price.toStringAsFixed(0)}',
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
+  }
+}
+
+class _UnpaidBanner extends StatelessWidget {
+  final Trip trip;
+  final VoidCallback onTap;
+  final VoidCallback onExpired;
+  const _UnpaidBanner(
+      {required this.trip, required this.onTap, required this.onExpired});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return AppPanel(
+      onTap: onTap,
+      color: p.accentSoft,
+      borderColor: p.accentSoft,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      child: Row(
+        children: [
+          Icon(Icons.timer_outlined, color: p.accentInk),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Finish paying', style: context.text.titleMedium),
+                Countdown(
+                  until: trip.heldUntil!,
+                  onDone: onExpired,
+                  builder: (context, left) => Text(
+                    'Your seat to ${trip.to} is held for $left',
+                    style:
+                        context.text.bodySmall?.copyWith(color: p.accentInk),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.arrow_forward_rounded, color: p.accentInk),
+        ],
+      ),
+    );
+  }
+}
+
+class _NextTrip extends StatelessWidget {
+  final Trip trip;
+  final VoidCallback onTap;
+  const _NextTrip({required this.trip, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return AppPanel(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                  child: Text('Your next trip',
+                      style: context.text.titleMedium)),
+              StatusPill('Leaves in ${Fmt.until(trip.departure!)}'),
+            ],
+          ),
+          const SizedBox(height: 14),
+          RouteLine(
+            from: trip.from,
+            to: trip.to,
+            departure: trip.departure,
+            arrival: trip.arrival,
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${Fmt.day(trip.departure)} · Seat ${trip.data['seats'] ?? 'not assigned'}',
+                  style: context.text.bodySmall,
+                ),
+              ),
+              Icon(Icons.qr_code_rounded,
+                  size: 20, color: context.palette.brand),
+              const SizedBox(width: 6),
+              Text('Show ticket',
+                  style: context.text.labelLarge
+                      ?.copyWith(color: context.palette.brand)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TrainList extends StatefulWidget {
+  final HomeController controller;
+  final TrainSearchController search;
+  final int shortList;
+  const _TrainList(
+      {required this.controller,
+      required this.search,
+      required this.shortList});
+
+  @override
+  State<_TrainList> createState() => _TrainListState();
+}
+
+class _TrainListState extends State<_TrainList> {
+  bool _showAll = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final trains = widget.controller.upcomingSchedules;
+      if (widget.controller.isLoading.value && trains.isEmpty) {
+        return const SkeletonCards(count: 2, height: 168);
+      }
+      if (widget.controller.hasError.value) {
+        return AppEmptyState(
+          icon: Icons.wifi_off_rounded,
+          iconColor: context.palette.danger,
+          title: 'Trains didn\'t load',
+          subtitle: 'Check your connection and try again.',
+          buttonLabel: 'Try again',
+          onButtonTap: widget.controller.refreshData,
+        );
+      }
+      if (trains.isEmpty) {
+        return const AppEmptyState(
+          icon: Icons.train_rounded,
+          title: 'No trains to book right now',
+          subtitle: 'New trains show up here as soon as they are added.',
+        );
+      }
+
+      final shown = _showAll ? trains : trains.take(widget.shortList);
+      return Column(
+        children: [
+          for (final train in shown)
+            ScheduleCard(
+                schedule: train, fromPrice: widget.search.lowestFare.value),
+          if (trains.length > widget.shortList)
+            TextButton(
+              onPressed: () => setState(() => _showAll = !_showAll),
+              child: Text(
+                  _showAll ? 'Show fewer' : 'Show all ${trains.length} trains'),
+            ),
+        ],
+      );
+    });
   }
 }

@@ -1,10 +1,25 @@
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../widgets/app_snack.dart';
 
 class MainController extends GetxController {
-  final RxInt currentIndex = 0.obs;
+  static const homeTab = 0;
+  static const searchTab = 1;
+  static const ticketsTab = 2;
+  static const profileTab = 3;
+
+  final RxInt currentIndex = homeTab.obs;
 
   DateTime? _lastBackPressTime;
+
+  /// Pass a tab number as the route argument to open on that tab.
+  @override
+  void onInit() {
+    super.onInit();
+    final tab = Get.arguments;
+    if (tab is int && tab >= homeTab && tab <= profileTab) {
+      currentIndex.value = tab;
+    }
+  }
 
   void changePage(int index) {
     currentIndex.value = index;
@@ -16,21 +31,7 @@ class MainController extends GetxController {
     if (_lastBackPressTime == null ||
         now.difference(_lastBackPressTime!) > const Duration(seconds: 2)) {
       _lastBackPressTime = now;
-      Get.snackbar(
-        '',
-        'Press back again to exit',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.black87,
-        colorText: Colors.white,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 12,
-        duration: const Duration(seconds: 2),
-        titleText: const SizedBox.shrink(),
-        messageText: const Text(
-          'Press back again to exit',
-          style: TextStyle(color: Colors.white),
-        ),
-      );
+      AppSnack.info('Leaving Swift Rails?', 'Press back again to exit');
       return false;
     }
     return true;

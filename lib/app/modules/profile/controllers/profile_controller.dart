@@ -5,6 +5,8 @@ import '../../../core/services/storage_service.dart';
 import '../../../core/utils/api_endpoints.dart';
 import '../../../data/models/user_model.dart';
 import '../../../routes/app_routes.dart';
+import '../../../widgets/app_snack.dart';
+import '../../home/controllers/home_controller.dart';
 
 class ProfileController extends GetxController {
   final ApiService _apiService = Get.find();
@@ -122,31 +124,20 @@ class ProfileController extends GetxController {
         _populateEditForm();
 
         // Propagate to HomeController if it is active
-        try {
-          final home = Get.find<dynamic>(tag: 'home');
-          if (home != null && home.runtimeType.toString().contains('Home')) {
-            home.loadUserData();
-          }
-        } catch (_) {
-          // HomeController may not be registered — that's fine
+        if (Get.isRegistered<HomeController>()) {
+          Get.find<HomeController>().refreshUser();
         }
 
         Get.back();
-        Get.snackbar(
+        AppSnack.success(
           'Profile Updated',
           'Your profile has been updated successfully.',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.green,
-          colorText: Colors.white,
         );
       }
     } catch (e) {
-      Get.snackbar(
+      AppSnack.error(
         'Update Failed',
         e.toString(),
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
       );
     } finally {
       isUpdating.value = false;
@@ -157,14 +148,6 @@ class ProfileController extends GetxController {
 
   String _formatDate(DateTime date) =>
       '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-
-  Future<void> pickImage() async {
-    Get.snackbar(
-      'Coming Soon',
-      'Avatar upload will be available in a future update',
-      snackPosition: SnackPosition.BOTTOM,
-    );
-  }
 
   Future<void> logout() async {
     await _storageService.clearSession();

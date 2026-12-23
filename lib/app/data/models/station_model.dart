@@ -31,6 +31,12 @@ class StationModel {
     };
   }
 
+  /// "Moniya, Ibadan", or just the name when it already says the city.
+  String get nameAndCity =>
+      city.isEmpty || name.toLowerCase().contains(city.toLowerCase())
+          ? name
+          : '$name, $city';
+
   @override
   String toString() => name;
 }

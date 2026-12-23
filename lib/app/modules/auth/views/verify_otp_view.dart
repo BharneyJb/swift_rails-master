@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:pinput/pinput.dart';
-import '../../../config/theme/app_colors.dart';
+import '../../../config/theme/app_palette.dart';
 import '../controllers/auth_controller.dart';
 
 class VerifyOtpView extends GetView<AuthController> {
@@ -17,7 +17,7 @@ class VerifyOtpView extends GetView<AuthController> {
         fontWeight: FontWeight.w600,
       ),
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.palette.line),
         borderRadius: BorderRadius.circular(12),
       ),
     );
@@ -33,10 +33,10 @@ class VerifyOtpView extends GetView<AuthController> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const SizedBox(height: 40),
-              const Icon(
+              Icon(
                 Icons.mark_email_read_outlined,
                 size: 80,
-                color: AppColors.primary,
+                color: context.palette.brand,
               ),
               const SizedBox(height: 24),
               Text(
@@ -48,7 +48,7 @@ class VerifyOtpView extends GetView<AuthController> {
               Obx(() => Text(
                 'We sent a code to ${controller.verificationEmail.value}',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.palette.muted,
                 ),
                 textAlign: TextAlign.center,
               )),
@@ -61,7 +61,7 @@ class VerifyOtpView extends GetView<AuthController> {
                 defaultPinTheme: defaultPinTheme,
                 focusedPinTheme: defaultPinTheme.copyWith(
                   decoration: defaultPinTheme.decoration!.copyWith(
-                    border: Border.all(color: AppColors.primary, width: 2),
+                    border: Border.all(color: context.palette.brand, width: 2),
                   ),
                 ),
                 onCompleted: (pin) => controller.verifyOtp(),
@@ -81,7 +81,6 @@ class VerifyOtpView extends GetView<AuthController> {
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                           ),
                         )
                       : const Text('Verify'),

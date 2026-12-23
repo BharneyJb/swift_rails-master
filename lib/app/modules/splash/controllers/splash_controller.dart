@@ -15,8 +15,8 @@ class SplashController extends GetxController {
   }
 
   void _navigateToNextScreen() async {
-    debugPrint('SplashController: Starting 3 second delay');
-    await Future.delayed(const Duration(seconds: 3));
+    debugPrint('SplashController: Showing the logo');
+    await Future.delayed(const Duration(milliseconds: 1200));
     debugPrint('SplashController: Delay completed');
 
     try {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
-import '../../../config/theme/app_colors.dart';
+import '../../../config/theme/app_palette.dart';
 import '../controllers/auth_controller.dart';
 import '../../../../views/utils/form_validators.dart';
 
@@ -23,10 +23,10 @@ class ForgotPasswordView extends GetView<AuthController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 40),
-                const Icon(
+                Icon(
                   Iconsax.lock_1,
                   size: 80,
-                  color: AppColors.primary,
+                  color: context.palette.brand,
                 ),
                 const SizedBox(height: 24),
                 Text(
@@ -37,7 +37,7 @@ class ForgotPasswordView extends GetView<AuthController> {
                 Text(
                   'Enter your email address and we\'ll send you a code to reset your password',
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.palette.muted,
                   ),
                 ),
                 const SizedBox(height: 40),
@@ -68,7 +68,6 @@ class ForgotPasswordView extends GetView<AuthController> {
                             width: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                             ),
                           )
                         : const Text('Send OTP'),

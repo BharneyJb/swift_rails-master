@@ -35,6 +35,7 @@ abstract class AppRoutes {
   static const TRIP_HISTORY = '/trip-history';
   static const NOTIFICATIONS = '/notifications';
   static const SETTINGS = '/settings';
+  static const HELP = '/help';
 
   // Admin Routes
   static const ADMIN_LOGIN = '/admin/login';
