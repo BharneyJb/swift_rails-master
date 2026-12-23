@@ -1,6 +1,7 @@
 package com.example.swyft_rails;
 
-import io.flutter.embedding.android.FlutterActivity;
+import io.flutter.embedding.android.FlutterFragmentActivity;
 
-public class MainActivity extends FlutterActivity {
+// The Paystack checkout only opens from a FlutterFragmentActivity
+public class MainActivity extends FlutterFragmentActivity {
 }
