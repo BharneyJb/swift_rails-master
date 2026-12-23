@@ -21,7 +21,7 @@ class AdminLoginView extends GetView<AdminLoginController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'For Swift Rails staff. Passengers should use the main login.',
+                  'For SwyftRails staff. Passengers should use the main login.',
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: context.palette.muted,
                       ),

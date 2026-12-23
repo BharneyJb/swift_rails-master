@@ -121,7 +121,7 @@ class TicketDetailsView extends StatelessWidget {
 
   void _copy(Trip trip) {
     Clipboard.setData(ClipboardData(
-      text: 'Swift Rails ${trip.title}\n'
+      text: 'SwyftRails ${trip.title}\n'
           '${trip.from} to ${trip.to}\n'
           '${Fmt.date(trip.departure)}, '
           '${Fmt.time(trip.departure)} to ${Fmt.time(trip.arrival)}\n'

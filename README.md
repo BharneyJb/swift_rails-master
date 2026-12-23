@@ -1,4 +1,6 @@
-# Swift Rails
+<img src="assets/brand/app-icon/google-play-512.svg" width="96" alt="SwyftRails app icon">
+
+# SwyftRails
 
 A train ticket booking app for Nigeria, built with Flutter, with its own Node.js and MySQL backend. Passengers search for a train, pick a seat, pay through Paystack and get a QR ticket. Staff manage trains, stations, fares and bookings.
 

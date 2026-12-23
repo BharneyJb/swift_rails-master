@@ -1,11 +1,11 @@
 {
-    "name": "swyft_rails",
-    "short_name": "swyft_rails",
+    "name": "SwyftRails",
+    "short_name": "SwyftRails",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#4001A8",
+    "theme_color": "#4001A8",
+    "description": "Book train tickets in Nigeria.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

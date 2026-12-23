@@ -357,7 +357,7 @@ class _LoginState extends State<Login> {
                 const SizedBox(height: 12),
                 Center(
                   child: Text(
-                    'By continuing, you agree to SwiftRails Terms of Service and Privacy Policy.',
+                    'By continuing, you agree to SwyftRails Terms of Service and Privacy Policy.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.grey.shade500,

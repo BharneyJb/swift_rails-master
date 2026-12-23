@@ -18,7 +18,8 @@ class SplashView extends GetView<SplashController> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset('assets/images/logo.png', width: 150),
+              Image.asset('assets/images/logo_stacked.png',
+                  width: 200, semanticLabel: 'SwyftRails'),
               const SizedBox(height: 16),
               Text(
                 'Your Journey, Our Priority',

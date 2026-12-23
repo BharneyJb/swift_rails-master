@@ -69,7 +69,7 @@ class _MyTicketsViewState extends State<MyTicketsView> {
       return AppEmptyState(
         icon: Icons.wifi_off_rounded,
         iconColor: context.palette.danger,
-        title: "Couldn't connect to Swift Rails",
+        title: "Couldn't connect to SwyftRails",
         subtitle: 'Check your connection and try again.',
         buttonLabel: 'Try again',
         onButtonTap: controller.fetchTickets,

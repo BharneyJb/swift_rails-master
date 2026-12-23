@@ -14,7 +14,7 @@ void main() {
 
   testWidgets('a new user goes from the logo to onboarding to login',
       (tester) async {
-    await tester.pumpWidget(const SwiftRailsApp());
+    await tester.pumpWidget(const SwyftRailsApp());
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.byType(OnboardingView), findsOneWidget);
@@ -26,7 +26,7 @@ void main() {
 
   testWidgets('the saved appearance is used on start-up', (tester) async {
     await storage.saveThemeMode('dark');
-    await tester.pumpWidget(const SwiftRailsApp());
+    await tester.pumpWidget(const SwyftRailsApp());
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(OnboardingView));

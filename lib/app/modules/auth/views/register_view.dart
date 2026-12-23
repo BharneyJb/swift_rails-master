@@ -34,7 +34,7 @@ class _RegisterViewState extends State<RegisterView> {
               children: [
                 const SizedBox(height: 8),
                 Text(
-                  'Join Swift Rails',
+                  'Join SwyftRails',
                   style: Theme.of(context).textTheme.displaySmall,
                 ),
                 const SizedBox(height: 8),

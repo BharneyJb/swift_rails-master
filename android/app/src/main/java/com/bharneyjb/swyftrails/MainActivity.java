@@ -1,4 +1,4 @@
-package com.bharneyjb.swiftrails;
+package com.bharneyjb.swyftrails;
 
 import io.flutter.embedding.android.FlutterFragmentActivity;
 

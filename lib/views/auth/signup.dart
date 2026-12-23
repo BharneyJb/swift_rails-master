@@ -338,7 +338,7 @@ class _SignupState extends State<Signup> {
                 const SizedBox(height: 24),
                 const Center(
                   child: Text(
-                    'By continuing, you agree to Swift Rails Terms of service and Privacy Profile',
+                    'By continuing, you agree to SwyftRails Terms of service and Privacy Profile',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.grey, fontSize: 12),
                   ),

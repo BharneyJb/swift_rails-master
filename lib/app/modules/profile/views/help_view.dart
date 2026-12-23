@@ -26,7 +26,7 @@ class HelpView extends StatelessWidget {
       'Can I cancel a booking?',
       'You can cancel a booking you haven\'t paid for: open it under Tickets '
           'and tap Cancel booking. Paid tickets can only be cancelled by '
-          'Swift Rails staff.'
+          'SwyftRails staff.'
     ),
     (
       'What do I show at the station?',

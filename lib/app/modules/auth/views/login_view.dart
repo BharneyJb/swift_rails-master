@@ -52,8 +52,8 @@ class _LoginViewState extends State<LoginView> {
                     Positioned(
                       left: 24,
                       top: top + 24,
-                      child: Image.asset('assets/images/logo.png',
-                          width: 120, semanticLabel: 'Swift Rails'),
+                      child: Image.asset('assets/images/logo_horizontal.png',
+                          width: 168, semanticLabel: 'SwyftRails'),
                     ),
                   ],
                 ),
