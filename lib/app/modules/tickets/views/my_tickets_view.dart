@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../config/theme/app_colors.dart';
+import '../../../data/models/booking_status.dart';
 import '../../../widgets/app_empty_state.dart';
 import '../../tickets/controllers/tickets_controller.dart';
 import '../../../routes/app_routes.dart';
@@ -89,6 +90,7 @@ class MyTicketsView extends GetView<TicketsController> {
             itemBuilder: (context, index) {
               final ticket =
                   Map<String, dynamic>.from(controller.tickets[index]);
+              final status = BookingStatus.of(ticket);
 
               return InkWell(
                 borderRadius: BorderRadius.circular(16),
@@ -119,7 +121,7 @@ class MyTicketsView extends GetView<TicketsController> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'Ticket #${ticket['id'] ?? '--'}',
+                              '${status.isPaid ? 'Ticket' : 'Booking'} #${ticket['id'] ?? '--'}',
                               style: Theme.of(context)
                                   .textTheme
                                   .titleSmall
@@ -139,6 +141,19 @@ class MyTicketsView extends GetView<TicketsController> {
                             ),
                           ],
                         ),
+                        if (!status.isPaid) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            status.label,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(
+                                  color: AppColors.error,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                        ],
                         const SizedBox(height: 12),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,

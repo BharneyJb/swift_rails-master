@@ -6,6 +6,7 @@ import 'app/config/theme/app_theme.dart';
 import 'app/routes/app_pages.dart';
 import 'app/routes/app_routes.dart';
 import 'app/core/services/api_service.dart';
+import 'app/core/services/payment_service.dart';
 import 'app/core/services/storage_service.dart';
 
 void main() async {
@@ -17,6 +18,7 @@ void main() async {
   // Initialize services
   await Get.putAsync(() => StorageService().init());
   await Get.putAsync(() => ApiService().init());
+  Get.put(PaymentService());
 
   // Set system UI overlay style
   SystemChrome.setSystemUIOverlayStyle(

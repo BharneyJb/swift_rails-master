@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../config/theme/app_colors.dart';
-import '../../../routes/app_routes.dart';
 import '../controllers/booking_controller.dart';
 
 class PaymentView extends GetView<BookingController> {
@@ -62,12 +61,7 @@ class PaymentView extends GetView<BookingController> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () async {
-                    final success = await controller.startPayment();
-                    // if (success) {
-                    //   Get.offAllNamed(AppRoutes.PAYMENT_SUCCESS);
-                    // }
-                  },
+                  onPressed: controller.startPayment,
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(

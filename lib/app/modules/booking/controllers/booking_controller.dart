@@ -1,21 +1,20 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:swyft_rails/app/routes/app_routes.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/services/payment_service.dart';
 import '../../../core/utils/api_endpoints.dart';
 import '../../../data/models/schedule_model.dart';
 import '../../../data/models/seat_model.dart';
 import '../../../data/models/coach_model.dart';
 import '../../../data/models/travel_class_model.dart';
 import '../../../data/models/booking_model.dart';
-import 'package:paystack_flutter_sdk/paystack_flutter_sdk.dart';
 
 class BookingController extends GetxController {
   final ApiService _apiService = Get.find();
 
-  final Paystack _paystack = Paystack();
-  static const String _paystackPublicKey =
-      'pk_test_d770b204243e0dfc1cd0e1007886b625c765d2e5';
+  final PaymentService _paymentService = Get.find();
 
   // --- STATE ---
 
@@ -44,6 +43,7 @@ class BookingController extends GetxController {
 
   // Final Step: Booking Result
   final RxString bookingId = ''.obs;
+  String _bookedDetails = ''; // what bookingId was made with
   final RxBool isLoading = false.obs;
 
   // --- METHODS ---
@@ -59,6 +59,7 @@ class BookingController extends GetxController {
     email.value = '';
     nin.value = '';
     bookingId.value = '';
+    _bookedDetails = '';
 
     phoneController.clear();
     emailController.clear();
@@ -127,140 +128,70 @@ class BookingController extends GetxController {
         coachesWithSeats.firstWhere((c) => c.id == seat.coachId);
   }
 
-  /// POST /bookings
-  Future<bool> createPendingBooking() async {
-    if (selectedSeat.value == null) {
-      Get.snackbar(
-        'Error',
-        'Please select a seat',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return false;
+  /// Makes sure there is an unpaid booking for the current choices.
+  ///
+  /// A retry reuses the booking it already made, because that booking holds the seat. If
+  /// the customer went back and changed something, the old one is cancelled first.
+  Future<void> _ensureBooking() async {
+    final payload = {
+      'scheduleId': selectedSchedule.value!.id,
+      'travelClassId': selectedTravelClass.value!.travelClassId,
+      'passengers': [
+        {
+          'seatId': selectedSeat.value!.id,
+          'passengerType': passengerType.value,
+          'phone': phone.value,
+          'email': email.value,
+          'nin': nin.value,
+        }
+      ],
+    };
+    final details = jsonEncode(payload);
+
+    if (bookingId.value.isNotEmpty) {
+      if (details == _bookedDetails) return;
+      await _apiService.post(ApiEndpoints.cancelBooking(bookingId.value));
+      bookingId.value = '';
     }
 
-    try {
-      isLoading.value = true;
-
-      final payload = {
-        'scheduleId': selectedSchedule.value!.id,
-        'travelClassId': selectedTravelClass.value!.travelClassId,
-        'passengers': [
-          {
-            'seatId': selectedSeat.value!.id,
-            'passengerType': passengerType.value,
-            'phone': phone.value,
-            'email': email.value,
-            'nin': nin.value,
-          }
-        ],
-      };
-
-      final response = await _apiService.post(
-        ApiEndpoints.createBooking,
-        data: payload,
-      );
-
-      final booking = BookingModel.fromJson(response.data);
-
-      bookingId.value = booking.bookingId;
-
-      return true;
-    } catch (e) {
-      debugPrint('Booking creation error: $e');
-
-      Get.snackbar(
-        'Booking failed',
-        e.toString(),
-        snackPosition: SnackPosition.BOTTOM,
-      );
-
-      return false;
-    } finally {
-      isLoading.value = false;
-    }
+    final response = await _apiService.post(
+      ApiEndpoints.createBooking,
+      data: payload,
+    );
+    bookingId.value = BookingModel.fromJson(response.data).bookingId;
+    _bookedDetails = details;
   }
 
   Future<void> startPayment() async {
+    if (isLoading.value) return;
+    if (selectedSeat.value == null) {
+      Get.snackbar('Error', 'Please select a seat',
+          snackPosition: SnackPosition.BOTTOM);
+      return;
+    }
+
     try {
       isLoading.value = true;
+      await _ensureBooking();
 
-      // Create the booking first.
-      final bookingCreated = await createPendingBooking();
-
-      if (!bookingCreated) {
+      final result = await _paymentService.pay(int.parse(bookingId.value));
+      if (result.isPaid) {
+        Get.offAllNamed(AppRoutes.PAYMENT_SUCCESS, arguments: bookingId.value);
         return;
-      }
-
-      // Ask our backend to initialize the Paystack transaction.
-      final paymentResponse = await _apiService.post(
-        ApiEndpoints.initializePayment,
-        data: {
-          'bookingId': int.parse(bookingId.value),
-        },
-      );
-
-      final paymentData = paymentResponse.data;
-
-      final accessCode = paymentData['accessCode'];
-      final reference = paymentData['reference'];
-
-      if (accessCode == null || reference == null) {
-        throw Exception(
-          'Invalid payment initialization response',
-        );
-      }
-
-      debugPrint('Paystack reference: $reference');
-
-      // Initialize Paystack SDK.
-      _paystack.initialize(
-        _paystackPublicKey,
-        true,
-      );
-
-      // Open Paystack checkout.
-      final transactionResponse = await _paystack.launch(
-        accessCode,
-      );
-
-      debugPrint(
-        'Paystack transaction status: '
-        '${transactionResponse.status}',
-      );
-
-      if (transactionResponse.status == 'success') {
-        // Ask our backend to verify the transaction.
-        final verificationResponse = await _apiService.get(
-          ApiEndpoints.verifyPayment(reference),
-        );
-
-        final verificationData = verificationResponse.data;
-
-        debugPrint(
-          'Payment verification: $verificationData',
-        );
-
-        if (verificationData['status'] == 'Paid') {
-          Get.offAllNamed(
-            AppRoutes.PAYMENT_SUCCESS,
-          );
-          return;
-        }
       }
 
       Get.snackbar(
         'Payment not completed',
-        'Your payment was not completed.',
+        '${result.message}\nYour seat is held for a few minutes. '
+            'You can try again here or from My Tickets.',
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {
-      debugPrint('Payment error: $e');
-
-      Get.snackbar(
-        'Payment failed',
-        e.toString(),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      debugPrint('Booking or payment error: $e');
+      Get.snackbar('Payment failed', e.toString(),
+          snackPosition: SnackPosition.BOTTOM);
+      // The seat may have just been taken, so don't leave an old seat map behind
+      await fetchSeatsForClass();
     } finally {
       isLoading.value = false;
     }

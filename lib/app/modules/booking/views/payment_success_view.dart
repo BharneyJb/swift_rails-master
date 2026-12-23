@@ -3,9 +3,9 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../config/theme/app_colors.dart';
 import '../../../routes/app_routes.dart';
-import '../controllers/booking_controller.dart';
 
-class PaymentSuccessView extends GetView<BookingController> {
+/// Expects the booking number as the route argument.
+class PaymentSuccessView extends StatelessWidget {
   const PaymentSuccessView({super.key});
 
   @override
@@ -49,7 +49,7 @@ class PaymentSuccessView extends GetView<BookingController> {
               const SizedBox(height: 24),
 
               // Ticket ID Display
-              Obx(() => Container(
+              Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                 decoration: BoxDecoration(
                   color: AppColors.border.withValues(alpha: 0.3),
@@ -66,9 +66,7 @@ class PaymentSuccessView extends GetView<BookingController> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      controller.bookingId.value.isEmpty
-                          ? 'N/A'
-                          : controller.bookingId.value,
+                      Get.arguments?.toString() ?? 'N/A',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: AppColors.primary,
@@ -76,7 +74,7 @@ class PaymentSuccessView extends GetView<BookingController> {
                     ),
                   ],
                 ),
-              )),
+              ),
               const SizedBox(height: 48),
 
               SizedBox(
