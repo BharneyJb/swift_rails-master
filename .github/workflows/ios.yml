@@ -21,3 +21,9 @@ jobs:
           flutter-version: 3.50.4
       - run: flutter pub get
       - run: flutter build ios --release --no-codesign
+      - name: Show Swift package versions (temporary)
+        if: failure()
+        run: |
+          git ls-remote --tags --refs https://github.com/pusher/pusher-websocket-swift.git | sort -t/ -k3 -V | tail -15
+          find . ~/Library/Developer/Xcode/DerivedData -name Package.resolved 2>/dev/null | head -5 | xargs cat
+          find ~/Library/Developer/Xcode/DerivedData build -path '*checkouts/*/Package.swift' 2>/dev/null | grep -iE 'paystack|pusher' | xargs -I{} sh -c 'echo "== {}"; cat "{}"'
