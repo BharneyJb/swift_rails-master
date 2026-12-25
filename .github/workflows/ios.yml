@@ -24,6 +24,7 @@ jobs:
       - name: Show Swift package versions (temporary)
         if: failure()
         run: |
-          git ls-remote --tags --refs https://github.com/pusher/pusher-websocket-swift.git | sort -t/ -k3 -V | tail -15
-          find . ~/Library/Developer/Xcode/DerivedData -name Package.resolved 2>/dev/null | head -5 | xargs cat
-          find ~/Library/Developer/Xcode/DerivedData build -path '*checkouts/*/Package.swift' 2>/dev/null | grep -iE 'paystack|pusher' | xargs -I{} sh -c 'echo "== {}"; cat "{}"'
+          cat ios/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          git ls-remote --tags https://github.com/pusher/pusher-websocket-swift.git '10.1.*'
+          find build "$HOME/Library/Developer/Xcode/DerivedData" -path '*checkouts/*/Package.swift' 2>/dev/null \
+            | grep -iE 'paystack|pusher|websocket|nacl' | while read -r f; do echo "== $f"; cat "$f"; done
