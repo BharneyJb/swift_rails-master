@@ -48,11 +48,6 @@ dependencies:
   jwt_decoder: ^2.0.1
   crypto: ^3.0.3
 
-  # Firebase
-  firebase_core: ^2.24.2
-  firebase_messaging: ^14.7.9
-  firebase_analytics: ^10.8.0
-
   # QR Code
   qr_flutter: ^4.1.0
 
@@ -74,12 +69,6 @@ dependencies:
 
   # Icons
   iconsax: ^0.0.8
-
-  # Image Picker
-  image_picker: ^1.1.2
-
-  # Permissions
-  permission_handler: ^11.2.0
 
   # URL Launcher
   url_launcher: ^6.2.4
@@ -112,6 +101,9 @@ dependency_overrides:
 
 # The following section is specific to Flutter packages.
 flutter:
+  # paystack_flutter_sdk pulls the iOS SDK through Swift Package Manager only
+  config:
+    enable-swift-package-manager: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
