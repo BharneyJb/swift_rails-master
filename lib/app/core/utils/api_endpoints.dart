@@ -1,7 +1,7 @@
 class ApiEndpoints {
   // Base URL - Update with your backend server IP and port
-  static const String baseUrl = 'http://192.168.1.5:3000';
-
+  static const String baseUrl =
+      'https://trainticketingplatform-production.up.railway.app';
   // Auth Endpoints
   static const String login = '/login';
   static const String register = '/register';
