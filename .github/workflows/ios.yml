@@ -1,0 +1,23 @@
+# Checks that the iPhone app still builds. Unsigned, so it needs no Apple account.
+name: iOS build
+
+on:
+  pull_request:
+    paths: ['ios/**', 'lib/**', 'pubspec.*', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.4
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
