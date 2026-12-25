@@ -4,3 +4,5 @@
 analyzer:
   errors:
     todo: ignore
+  exclude:
+    - build/**

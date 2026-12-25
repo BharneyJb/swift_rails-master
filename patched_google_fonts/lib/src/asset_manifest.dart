@@ -35,7 +35,7 @@ class AssetManifest {
         'AssetManifest.json',
         cache: enableCache,
       );
-      return _manifestParser(jsonString);
+      return await _manifestParser(jsonString);
     } catch (e) {
       rootBundle.evict('AssetManifest.json');
       rethrow;
