@@ -1,5 +1,5 @@
-# The Paystack SDK needs iOS 14
-platform :ios, '14.0'
+# The Paystack SDK's dependencies need iOS 15
+platform :ios, '15.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
