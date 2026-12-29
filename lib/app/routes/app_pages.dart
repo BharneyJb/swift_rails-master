@@ -39,6 +39,9 @@ import '../modules/admin/views/admin_dashboard_view.dart';
 import '../modules/admin/views/manage_trains_view.dart';
 import '../modules/admin/views/manage_stations_view.dart';
 import '../modules/admin/views/manage_bookings_view.dart';
+import '../modules/admin/views/manage_trips_view.dart';
+import '../modules/admin/views/manage_coaches_view.dart';
+import '../modules/admin/views/ticket_scanner_view.dart';
 import '../modules/admin/views/fare_management_view.dart';
 import 'app_routes.dart';
 import 'admin_middleware.dart';
@@ -234,6 +237,27 @@ class AppPages {
     GetPage(
       name: AppRoutes.MANAGE_FARES,
       page: () => const FareManagementView(),
+      binding: AdminBinding(),
+      middlewares: [AdminMiddleware()],
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: AppRoutes.MANAGE_TRIPS,
+      page: () => const ManageTripsView(),
+      binding: AdminBinding(),
+      middlewares: [AdminMiddleware()],
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: AppRoutes.MANAGE_COACHES,
+      page: () => const ManageCoachesView(),
+      binding: AdminBinding(),
+      middlewares: [AdminMiddleware()],
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: AppRoutes.TICKET_SCANNER,
+      page: () => const TicketScannerView(),
       binding: AdminBinding(),
       middlewares: [AdminMiddleware()],
       transition: Transition.rightToLeft,

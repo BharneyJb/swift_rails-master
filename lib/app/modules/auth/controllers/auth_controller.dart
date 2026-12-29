@@ -196,36 +196,29 @@ class AuthController extends GetxController {
       '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
   // ─── Forgot Password ───────────────────────────────────────────────────────
+  // Three steps: ask for a code, check it, then set the new password. The server
+  // checks the code again at the last step, so skipping a screen gains nothing.
 
   Future<void> forgotPassword([GlobalKey<FormState>? formKey]) async {
     if (formKey != null && !(formKey.currentState?.validate() ?? false)) {
       return;
     }
+    // "Send again" has no form: it reuses the address the first code went to
+    final email = formKey == null
+        ? verificationEmail.value
+        : forgotPasswordEmailController.text.trim();
 
     try {
       isForgotPasswordLoading.value = true;
-
-      // ── BACKEND COMMENTED OUT — endpoint not yet implemented ───────────────
-      // final response = await _apiService.post(
-      //   ApiEndpoints.forgotPassword,
-      //   data: {'email': forgotPasswordEmailController.text.trim()},
-      // );
-      // if (response.statusCode == 200) {
-      //   verificationEmail.value = forgotPasswordEmailController.text.trim();
-      //   Get.toNamed(AppRoutes.VERIFY_OTP);
-      // }
-      // ── MOCK ──────────────────────────────────────────────────────────────
-      verificationEmail.value = forgotPasswordEmailController.text.trim();
-      Get.toNamed(AppRoutes.VERIFY_OTP);
-      AppSnack.info(
-        'Dev Mode',
-        'OTP bypassed — any 6-digit code accepted',
-      );
+      await _apiService
+          .post(ApiEndpoints.forgotPassword, data: {'email': email});
+      verificationEmail.value = email;
+      otpController.clear();
+      if (formKey != null) Get.toNamed(AppRoutes.VERIFY_OTP);
+      AppSnack.info('Check your email',
+          'If that address has an account, a code is on its way.');
     } catch (e) {
-      AppSnack.error(
-        'Error',
-        e.toString(),
-      );
+      AppSnack.error('Could not send the code', e.toString());
     } finally {
       isForgotPasswordLoading.value = false;
     }
@@ -234,23 +227,23 @@ class AuthController extends GetxController {
   // ─── Verify OTP ────────────────────────────────────────────────────────────
 
   Future<void> verifyOtp() async {
+    if (isOtpLoading.value) return;
     if (otpController.text.length != 6) {
-      AppSnack.error(
-        'Error',
-        'Please enter a valid 6-digit OTP',
-      );
+      AppSnack.error('Check the code', 'Please enter the 6-digit code');
       return;
     }
 
     try {
       isOtpLoading.value = true;
-      // ── MOCK ──────────────────────────────────────────────────────────────
+      await _apiService.post(ApiEndpoints.verifyOtp, data: {
+        'email': verificationEmail.value,
+        'code': otpController.text,
+      });
+      resetPasswordController.clear();
+      resetConfirmPasswordController.clear();
       Get.toNamed(AppRoutes.RESET_PASSWORD);
     } catch (e) {
-      AppSnack.error(
-        'Error',
-        e.toString(),
-      );
+      AppSnack.error('Code not accepted', e.toString());
     } finally {
       isOtpLoading.value = false;
     }
@@ -263,17 +256,16 @@ class AuthController extends GetxController {
 
     try {
       isResetPasswordLoading.value = true;
-      // ── MOCK ──────────────────────────────────────────────────────────────
+      await _apiService.post(ApiEndpoints.resetPassword, data: {
+        'email': verificationEmail.value,
+        'code': otpController.text,
+        'password': resetPasswordController.text,
+      });
+      loginEmailController.text = verificationEmail.value;
       Get.offAllNamed(AppRoutes.LOGIN);
-      AppSnack.info(
-        'Dev Mode',
-        'Password reset (backend bypassed)',
-      );
+      AppSnack.success('Password changed', 'Log in with your new password.');
     } catch (e) {
-      AppSnack.error(
-        'Error',
-        e.toString(),
-      );
+      AppSnack.error('Could not change the password', e.toString());
     } finally {
       isResetPasswordLoading.value = false;
     }

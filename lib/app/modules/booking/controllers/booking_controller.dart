@@ -35,6 +35,29 @@ class BookingController extends GetxController {
   final Rxn<CoachModel> selectedCoach = Rxn<CoachModel>();
   final Rxn<SeatModel> selectedSeat = Rxn<SeatModel>();
 
+  // More than one traveller: [selectedSeat] belongs to the person booking, and
+  // the others' seats are listed here
+  static const maxPassengers = 6;
+  final RxInt passengerCount = 1.obs;
+  final RxList<SeatModel> extraSeats = <SeatModel>[].obs;
+  final RxMap<int, String> extraTypes = <int, String>{}.obs; // by seat id
+
+  List<SeatModel> get seats => [
+        if (selectedSeat.value != null) selectedSeat.value!,
+        ...extraSeats,
+      ];
+  bool get hasAllSeats => seats.length == passengerCount.value;
+  bool isChosen(SeatModel seat) => seats.any((s) => s.id == seat.id);
+  String typeOf(SeatModel seat) => extraTypes[seat.id] ?? 'Adult';
+  String get seatCodes => seats.map((s) => s.code).join(', ');
+
+  void setPassengerCount(int count) {
+    passengerCount.value = count.clamp(1, maxPassengers);
+    while (extraSeats.length >= passengerCount.value) {
+      extraSeats.removeLast();
+    }
+  }
+
   // Step 4: Passenger Details
   final RxString passengerType = 'Adult'.obs;
   final RxString phone = ''.obs;
@@ -59,6 +82,9 @@ class BookingController extends GetxController {
     selectedTravelClass.value = null;
     selectedCoach.value = null;
     selectedSeat.value = null;
+    passengerCount.value = 1;
+    extraSeats.clear();
+    extraTypes.clear();
     passengerType.value = 'Adult';
     phone.value = '';
     email.value = '';
@@ -94,6 +120,7 @@ class BookingController extends GetxController {
       // A seat belongs to one class, so it can't be carried over to another
       selectedSeat.value = null;
       selectedCoach.value = null;
+      extraSeats.clear();
       coachesWithSeats.clear();
     }
     selectedTravelClass.value = travelClass;
@@ -130,14 +157,26 @@ class BookingController extends GetxController {
   /// Someone else may have booked the chosen seat. A seat held by this customer's own
   /// booking also shows as taken, so it is kept.
   void _dropSeatIfTaken() {
-    final seat = selectedSeat.value;
-    if (seat == null || bookingId.value.isNotEmpty) return;
-    final isFree = coachesWithSeats.any((coach) =>
+    if (selectedSeat.value == null || bookingId.value.isNotEmpty) return;
+    bool isFree(SeatModel seat) => coachesWithSeats.any((coach) =>
         coach.seats.any((s) => s.id == seat.id && s.status == 'Available'));
-    if (!isFree) {
-      selectedSeat.value = null;
-      selectedCoach.value = null;
+    extraSeats.removeWhere((seat) => !isFree(seat));
+    if (!isFree(selectedSeat.value!)) _removeSeat(selectedSeat.value!);
+  }
+
+  /// Drops a chosen seat. If it was the first, the next one takes its place.
+  void _removeSeat(SeatModel seat) {
+    if (selectedSeat.value?.id == seat.id) {
+      selectedSeat.value = extraSeats.isEmpty ? null : extraSeats.removeAt(0);
+    } else {
+      extraSeats.removeWhere((s) => s.id == seat.id);
     }
+    _showCoachOfFirstSeat();
+  }
+
+  void _showCoachOfFirstSeat() {
+    selectedCoach.value = coachesWithSeats
+        .firstWhereOrNull((c) => c.id == selectedSeat.value?.coachId);
   }
 
   /// Fills in the passenger's details from the signed-in customer's profile.
@@ -163,10 +202,20 @@ class BookingController extends GetxController {
           'Sorry, ${seat.code} has just been booked. Please select another seat.');
       return;
     }
-    selectedSeat.value = seat;
+    if (isChosen(seat)) {
+      // With a party, tapping a chosen seat gives it up
+      if (passengerCount.value > 1) _removeSeat(seat);
+      return;
+    }
+    if (selectedSeat.value == null || passengerCount.value == 1) {
+      selectedSeat.value = seat;
+    } else if (extraSeats.length < passengerCount.value - 1) {
+      extraSeats.add(seat);
+    } else {
+      extraSeats[extraSeats.length - 1] = seat;
+    }
     // Automatically select the coach as well
-    selectedCoach.value =
-        coachesWithSeats.firstWhere((c) => c.id == seat.coachId);
+    _showCoachOfFirstSeat();
   }
 
   /// Makes sure there is an unpaid booking for the current choices.
@@ -184,7 +233,15 @@ class BookingController extends GetxController {
           'phone': phone.value,
           'email': email.value,
           'nin': nin.value,
-        }
+        },
+        // Companions travel under the booker's contact details
+        for (final seat in extraSeats)
+          {
+            'seatId': seat.id,
+            'passengerType': typeOf(seat),
+            'phone': phone.value,
+            'email': email.value,
+          },
       ],
     };
     final details = jsonEncode(payload);
@@ -205,8 +262,8 @@ class BookingController extends GetxController {
 
   Future<void> startPayment() async {
     if (isLoading.value) return;
-    if (selectedSeat.value == null) {
-      AppSnack.error('No seat chosen', 'Please select a seat');
+    if (!hasAllSeats) {
+      AppSnack.error('No seat chosen', 'Please select a seat for everyone');
       return;
     }
 
@@ -243,7 +300,7 @@ class BookingController extends GetxController {
         to: selectedSchedule.value?.to,
         departure: selectedSchedule.value?.departureTime,
         arrival: selectedSchedule.value?.arrivalTime,
-        seat: selectedSeat.value?.code,
+        seat: seatCodes,
       );
 
   /// Shows the unpaid booking on the Home and Tickets tabs.
@@ -253,7 +310,8 @@ class BookingController extends GetxController {
     }
   }
 
-  double get totalPrice => priceFor(passengerType.value);
+  double get totalPrice => extraSeats.fold(priceFor(passengerType.value),
+      (sum, seat) => sum + priceFor(typeOf(seat)));
 
   /// The fare for an 'Adult' or a 'Child' in the chosen class.
   double priceFor(String type) {

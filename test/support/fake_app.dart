@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:dio/dio.dart' show Options, RequestOptions, Response;
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart' hide Response;
 import 'package:get_storage/get_storage.dart';
@@ -59,6 +60,7 @@ Future<void> initStorage() async {
 
 /// Starts each test with empty storage and a server that knows nothing.
 Future<void> startServices() async {
+  FlutterSecureStorage.setMockInitialValues({});
   storage = Get.put(await StorageService().init());
   await storage.clearAll();
   server = Get.put<ApiService>(FakeServer()) as FakeServer;

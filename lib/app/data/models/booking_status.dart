@@ -4,10 +4,12 @@
 class BookingStatus {
   final String _status;
   final bool refundDue;
+  final bool refunded;
 
   BookingStatus.of(Map<String, dynamic> booking)
       : _status = booking['status']?.toString() ?? '',
-        refundDue = booking['paymentStatus'] == 'refund_due';
+        refundDue = booking['paymentStatus'] == 'refund_due',
+        refunded = booking['paymentStatus'] == 'refunded';
 
   bool get isPaid => _status == 'Paid';
 
@@ -20,6 +22,7 @@ class BookingStatus {
   String get label {
     if (isPaid) return 'Paid';
     if (refundDue) return 'Refund due';
+    if (refunded) return 'Refunded';
     if (canPay) return _status == 'Expired' ? 'Expired' : 'Awaiting payment';
     return _status == 'Cancelled' ? 'Cancelled' : 'Not paid';
   }
@@ -28,6 +31,10 @@ class BookingStatus {
     if (refundDue) {
       return 'We received your payment but this booking was cancelled. '
           'Please contact support for a refund.';
+    }
+    if (refunded) {
+      return 'This booking was cancelled and your money has been sent back. '
+          'Your bank may take a few days to show it.';
     }
     switch (_status) {
       case 'Pending':

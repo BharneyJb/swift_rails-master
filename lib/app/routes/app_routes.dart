@@ -44,4 +44,7 @@ abstract class AppRoutes {
   static const MANAGE_STATIONS = '/admin/stations';
   static const MANAGE_BOOKINGS = '/admin/bookings';
   static const MANAGE_FARES = '/admin/fares';
+  static const MANAGE_TRIPS = '/admin/trips';
+  static const MANAGE_COACHES = '/admin/coaches';
+  static const TICKET_SCANNER = '/admin/scan';
 }

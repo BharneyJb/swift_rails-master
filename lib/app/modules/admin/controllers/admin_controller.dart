@@ -11,6 +11,7 @@ class AdminController extends GetxController {
   final RxInt totalTrains = 0.obs;
   final RxInt totalStations = 0.obs;
   final RxInt totalBookings = 0.obs;
+  final RxInt activeRoutes = 0.obs;
   final RxBool isLoading = false.obs;
 
   @override
@@ -33,6 +34,7 @@ class AdminController extends GetxController {
         _apiService.get(ApiEndpoints.adminTrains),
         _apiService.get(ApiEndpoints.adminStations),
         _apiService.get(ApiEndpoints.adminBookings),
+        _apiService.get(ApiEndpoints.adminSchedules),
       ]);
 
       final trainsData = results[0].data as List;
@@ -42,6 +44,14 @@ class AdminController extends GetxController {
       totalTrains.value = trainsData.length;
       totalStations.value = stationsData.length;
       totalBookings.value = bookingsData.length;
+      // A route is a pair of stations with a train still to run between them
+      final now = DateTime.now();
+      activeRoutes.value = {
+        for (final trip in results[3].data as List)
+          if (DateTime.tryParse('${trip['departureTime']}')?.isAfter(now) ??
+              false)
+            '${trip['from']}>${trip['to']}',
+      }.length;
     } catch (e) {
       Get.snackbar('Error', 'Failed to load dashboard summaries: ${e.toString()}',
         snackPosition: SnackPosition.BOTTOM);

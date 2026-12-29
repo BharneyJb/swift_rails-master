@@ -36,7 +36,7 @@ class _PaymentViewState extends State<PaymentView> {
       ),
       body: Obx(() {
         // Someone else booked it while this passenger was filling in the form
-        if (controller.selectedSeat.value == null) {
+        if (!controller.hasAllSeats) {
           return AppEmptyState(
             mood: ConductorMood.sorry,
             title: 'That seat has gone',
@@ -56,7 +56,15 @@ class _PaymentViewState extends State<PaymentView> {
               controller: controller,
               passenger: Column(
                 children: [
-                  _row(context, 'Passenger', controller.passengerType.value),
+                  _row(
+                      context,
+                      controller.extraSeats.isEmpty
+                          ? 'Passenger'
+                          : 'Passengers',
+                      [
+                        controller.passengerType.value,
+                        ...controller.extraSeats.map(controller.typeOf),
+                      ].join(', ')),
                   _row(context, 'Phone', controller.phone.value),
                   _row(context, 'Email', controller.email.value),
                   const Padding(
@@ -108,7 +116,7 @@ class _PaymentViewState extends State<PaymentView> {
           ],
         );
       }),
-      bottomNavigationBar: Obx(() => controller.selectedSeat.value == null
+      bottomNavigationBar: Obx(() => !controller.hasAllSeats
           ? const SizedBox.shrink()
           : ActionBar(
               child: BusyButton(

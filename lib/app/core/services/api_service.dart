@@ -196,7 +196,8 @@ class ApiService extends GetxService {
       case 403:
         return 'Access forbidden';
       case 404:
-        return 'Resource not found';
+        final data = response.data;
+        return (data is Map ? data['message'] : null) ?? 'Resource not found';
       case 422:
         final errors = response.data['errors'];
         return errors is Map ? errors.values.join('\n') : 'Invalid details';

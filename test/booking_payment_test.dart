@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart' show Options, RequestOptions, Response;
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart' hide Response;
 import 'package:qr_flutter/qr_flutter.dart';
@@ -65,6 +66,7 @@ void main() {
   late Future<String> Function() checkout;
 
   setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
     Get.put(StorageService());
     api = FakeApi();
     Get.put<ApiService>(api);
