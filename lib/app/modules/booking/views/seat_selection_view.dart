@@ -107,7 +107,9 @@ class _SeatPickerState extends State<_SeatPicker> {
             itemBuilder: (context, i) => _coachTab(context, i, i == selected),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
+        _PassengerStepper(controller: widget.controller),
+        const SizedBox(height: 8),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Wrap(
@@ -252,7 +254,7 @@ class _Seat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final isSelected = controller.selectedSeat.value?.id == seat.id;
+      final isSelected = controller.isChosen(seat);
       final isFree = seat.status == 'Available';
 
       return Semantics(
@@ -281,6 +283,47 @@ class _Seat extends StatelessWidget {
         ),
       );
     });
+  }
+}
+
+/// How many people are travelling. Each one needs a seat on the map.
+class _PassengerStepper extends StatelessWidget {
+  final BookingController controller;
+  const _PassengerStepper({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Obx(() {
+        final count = controller.passengerCount.value;
+        return Row(
+          children: [
+            Expanded(
+                child: Text('Passengers', style: context.text.titleMedium)),
+            IconButton.outlined(
+              tooltip: 'Fewer passengers',
+              onPressed: count > 1
+                  ? () => controller.setPassengerCount(count - 1)
+                  : null,
+              icon: const Icon(Icons.remove_rounded),
+            ),
+            SizedBox(
+              width: 40,
+              child: Text('$count',
+                  style: context.text.titleLarge, textAlign: TextAlign.center),
+            ),
+            IconButton.outlined(
+              tooltip: 'More passengers',
+              onPressed: count < BookingController.maxPassengers
+                  ? () => controller.setPassengerCount(count + 1)
+                  : null,
+              icon: const Icon(Icons.add_rounded),
+            ),
+          ],
+        );
+      }),
+    );
   }
 }
 
@@ -333,6 +376,7 @@ class _BottomBar extends StatelessWidget {
     return Obx(() {
       final seat = controller.selectedSeat.value;
       final coach = controller.selectedCoach.value;
+      final missing = controller.passengerCount.value - controller.seats.length;
       return ActionBar(
         child: Row(
           children: [
@@ -345,8 +389,12 @@ class _BottomBar extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                            'Seat ${seat.code}'
-                            '${coach == null ? '' : ' · Coach ${coach.code}'}',
+                            missing > 0
+                                ? 'Choose $missing more'
+                                : controller.passengerCount.value > 1
+                                    ? 'Seats ${controller.seatCodes}'
+                                    : 'Seat ${seat.code}'
+                                        '${coach == null ? '' : ' · Coach ${coach.code}'}',
                             style: context.text.bodySmall),
                         Text(Fmt.money(controller.totalPrice),
                             style: context.text.headlineSmall),
@@ -355,7 +403,7 @@ class _BottomBar extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             ElevatedButton(
-              onPressed: seat == null
+              onPressed: !controller.hasAllSeats
                   ? null
                   : () => Get.toNamed(AppRoutes.PASSENGER_DETAILS),
               child: const Text('Continue'),

@@ -1,12 +1,39 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'reminder_service.dart';
 
 class StorageService extends GetxService {
   late final GetStorage _box;
 
+  /// The token goes in the Keychain (iPhone) or the Keystore (Android), which
+  /// encrypt it. A copy is kept in memory so that reading it stays instant.
+  static const _secure = FlutterSecureStorage();
+  String? _token;
+
   Future<StorageService> init() async {
     _box = GetStorage();
+    // Older versions of the app kept the token unencrypted: move it across
+    final old = _box.read<String>(_keyToken);
+    if (old != null) {
+      await saveToken(old);
+      await _box.remove(_keyToken);
+    } else {
+      await _trySecure(() async => _token = await _secure.read(key: _keyToken));
+    }
+    // The iPhone Keychain outlives an uninstall, so drop a left-over token
+    if (!isLoggedIn) await removeToken();
     return this;
+  }
+
+  /// If the phone's secure store fails, the session lasts until the app closes.
+  Future<void> _trySecure(Future<void> Function() action) async {
+    try {
+      await action();
+    } catch (e) {
+      debugPrint('Secure storage error: $e');
+    }
   }
 
   // Keys
@@ -19,9 +46,17 @@ class StorageService extends GetxService {
   static const String _keyRecentSearches = 'recent_searches';
 
   // Auth Token
-  String? get token => _box.read(_keyToken);
-  Future<void> saveToken(String token) => _box.write(_keyToken, token);
-  Future<void> removeToken() => _box.remove(_keyToken);
+  String? get token => _token;
+
+  Future<void> saveToken(String token) async {
+    _token = token;
+    await _trySecure(() => _secure.write(key: _keyToken, value: token));
+  }
+
+  Future<void> removeToken() async {
+    _token = null;
+    await _trySecure(() => _secure.delete(key: _keyToken));
+  }
 
   // User Data
   Map<String, dynamic>? get userData => _box.read(_keyUser);
@@ -58,7 +93,10 @@ class StorageService extends GetxService {
       _box.write(_keyRecentSearches, searches);
 
   // Clear all data
-  Future<void> clearAll() => _box.erase();
+  Future<void> clearAll() async {
+    await removeToken();
+    await _box.erase();
+  }
 
   // Logout — clears everything and resets login state
   Future<void> logout() => clearSession();
@@ -70,5 +108,9 @@ class StorageService extends GetxService {
     await removeUserData();
     await _box.remove(_keyRecentSearches);
     await setLoggedIn(false);
+    // The next person on this phone must not get this one's trip reminders
+    if (Get.isRegistered<ReminderService>()) {
+      await Get.find<ReminderService>().clear();
+    }
   }
 }

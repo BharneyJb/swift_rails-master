@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart' show Options, RequestOptions, Response;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart' hide Response;
 import 'package:get_storage/get_storage.dart';
@@ -40,6 +41,7 @@ class FakeApi extends ApiService {
       },
       {'id': 6, 'passengerName': 'Bola Ade', 'status': 'Pending'},
     ],
+    'GET /admin/schedules': [],
   };
 
   Response _reply(String method, String endpoint) {
@@ -82,6 +84,7 @@ void main() {
   });
 
   setUp(() async {
+    FlutterSecureStorage.setMockInitialValues({});
     Get.testMode = true;
     storage = Get.put(await StorageService().init());
     await storage.clearSession();

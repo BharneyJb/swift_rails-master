@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../config/theme/app_palette.dart';
 import '../controllers/auth_controller.dart';
+import '../../../../views/utils/form_validators.dart';
 
 class ResetPasswordView extends StatefulWidget {
   const ResetPasswordView({super.key});
@@ -66,15 +67,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                       onPressed: controller.toggleResetPasswordVisibility,
                     ),
                   ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your password';
-                    }
-                    if (value.length < 6) {
-                      return 'Password must be at least 6 characters';
-                    }
-                    return null;
-                  },
+                  validator: FormValidators.registrationPassword,
                 )),
                 const SizedBox(height: 16),
                 

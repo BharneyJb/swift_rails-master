@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/services/payment_service.dart';
+import '../../../core/services/reminder_service.dart';
 import '../../../core/utils/api_endpoints.dart';
 import '../../../data/models/paid_trip.dart';
 import '../../../data/models/trip.dart';
@@ -75,6 +76,9 @@ class TicketsController extends GetxController {
           tickets.value = raw['bookings'] ?? raw['data'] ?? [];
         } else {
           tickets.value = [];
+        }
+        if (Get.isRegistered<ReminderService>()) {
+          Get.find<ReminderService>().sync(trips);
         }
       }
     } catch (e) {

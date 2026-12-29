@@ -83,10 +83,17 @@ class ManageBookingsView extends GetView<BookingManagementController> {
         DataCell(Text(total == null
             ? 'N/A'
             : '₦${NumberFormat('#,##0').format(total)}')),
-        DataCell(_buildStatus(booking['status'] ?? 'Pending')),
+        DataCell(_buildStatus(booking['boardedAt'] != null
+            ? 'Boarded'
+            : booking['status'] ?? 'Pending')),
         DataCell(Text(booking['paymentStatus'] ?? 'unpaid')),
-        DataCell(booking['status'] == 'Cancelled'
-            ? const SizedBox.shrink()
+        DataCell(booking['status'] == 'Cancelled' ||
+                booking['boardedAt'] != null
+            ? (num.tryParse('${booking['refundsDue']}') ?? 0) > 0
+                ? TextButton(
+                    onPressed: () => _confirmRefund(booking),
+                    child: const Text('Send refund'))
+                : const SizedBox.shrink()
             : IconButton(
                 tooltip: 'Cancel booking',
                 icon: const Icon(Icons.cancel_outlined, color: Colors.red),
@@ -96,10 +103,25 @@ class ManageBookingsView extends GetView<BookingManagementController> {
     );
   }
 
+  void _confirmRefund(dynamic booking) {
+    final id = booking['id'] as int;
+    Get.defaultDialog(
+      title: 'Send refund',
+      middleText: 'Return the money for booking #$id to the passenger?',
+      textConfirm: 'Send refund',
+      textCancel: 'Not now',
+      onConfirm: () async {
+        Get.back();
+        final success = await controller.refundBooking(id);
+        if (success) Get.snackbar('Success', 'Refund sent for booking #$id');
+      },
+    );
+  }
+
   void _confirmCancel(dynamic booking) {
     final id = booking['id'] as int;
     final refundNote = booking['status'] == 'Paid'
-        ? ' It has been paid for, so it will be marked as due a refund. The refund itself is not sent automatically.'
+        ? ' It has been paid for, so it will be marked as due a refund. You can send the refund from this list afterwards.'
         : '';
 
     Get.defaultDialog(
@@ -119,7 +141,7 @@ class ManageBookingsView extends GetView<BookingManagementController> {
 
   Widget _buildStatus(String status) {
     final color = switch (status) {
-      'Paid' || 'Confirmed' => Colors.green,
+      'Paid' || 'Confirmed' || 'Boarded' => Colors.green,
       'Cancelled' => Colors.red,
       'Expired' => Colors.grey,
       _ => Colors.orange,

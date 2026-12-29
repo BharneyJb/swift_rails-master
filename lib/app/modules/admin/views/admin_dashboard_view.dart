@@ -73,7 +73,7 @@ class AdminDashboardView extends GetView<AdminController> {
                   _buildSummaryCard(
                     context,
                     'Active Routes',
-                    '--', // Placeholder for route count
+                    controller.activeRoutes.value.toString(),
                     Icons.route,
                     Colors.purple,
                   ),
@@ -90,6 +90,27 @@ class AdminDashboardView extends GetView<AdminController> {
               const SizedBox(height: 16),
 
               // Management Navigation
+              _buildNavCard(
+                context,
+                'Check Tickets',
+                'Scan passengers in at the gate',
+                Iconsax.scan,
+                () => Get.toNamed(AppRoutes.TICKET_SCANNER),
+              ),
+              _buildNavCard(
+                context,
+                'Timetable',
+                'Add and remove trips',
+                Iconsax.calendar,
+                () => Get.toNamed(AppRoutes.MANAGE_TRIPS),
+              ),
+              _buildNavCard(
+                context,
+                'Coaches and Seats',
+                'Add coaches and take seats off sale',
+                Icons.event_seat,
+                () => Get.toNamed(AppRoutes.MANAGE_COACHES),
+              ),
               _buildNavCard(
                 context,
                 'Manage Trains',

@@ -28,6 +28,22 @@ class BookingManagementController extends GetxController {
     }
   }
 
+  /// Sends a cancelled booking's money back through Paystack.
+  Future<bool> refundBooking(int id) async {
+    try {
+      isLoading.value = true;
+      await _apiService.post(ApiEndpoints.adminRefundBooking(id));
+      await fetchBookings();
+      return true;
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to send the refund: ${e.toString()}',
+          snackPosition: SnackPosition.BOTTOM);
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   Future<bool> cancelBooking(int id) async {
     try {
       isLoading.value = true;

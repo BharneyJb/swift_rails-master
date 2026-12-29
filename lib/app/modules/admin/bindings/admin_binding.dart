@@ -4,6 +4,9 @@ import '../controllers/train_management_controller.dart';
 import '../controllers/station_management_controller.dart';
 import '../controllers/booking_management_controller.dart';
 import '../controllers/fare_management_controller.dart';
+import '../controllers/trip_management_controller.dart';
+import '../controllers/coach_management_controller.dart';
+import '../controllers/ticket_scanner_controller.dart';
 
 class AdminBinding extends Bindings {
   @override
@@ -13,5 +16,8 @@ class AdminBinding extends Bindings {
     Get.lazyPut<StationManagementController>(() => StationManagementController());
     Get.lazyPut<BookingManagementController>(() => BookingManagementController());
     Get.lazyPut<FareManagementController>(() => FareManagementController());
+    Get.lazyPut<TripManagementController>(() => TripManagementController());
+    Get.lazyPut<CoachManagementController>(() => CoachManagementController());
+    Get.lazyPut<TicketScannerController>(() => TicketScannerController());
   }
 }

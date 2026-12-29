@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart' hide Response;
 import 'package:dio/dio.dart' show Response;
@@ -28,6 +29,7 @@ void main() {
   late AuthController controller;
 
   setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
     Get.testMode = true;
     Get.put<StorageService>(FakeStorage());
     api = Get.put<ApiService>(FakeApi()) as FakeApi;

@@ -7,6 +7,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../data/models/trip.dart';
 import '../../../widgets/app_snack.dart';
 import '../../../widgets/app_widgets.dart';
+import '../../../widgets/journey_progress.dart';
 import '../../../widgets/route_line.dart';
 import '../../../widgets/ticket_shape.dart';
 import '../../search/controllers/search_controller.dart';
@@ -93,6 +94,15 @@ class TicketDetailsView extends StatelessWidget {
                     : _UnpaidNotice(trip: trip),
               ),
             ),
+            if (status.isPaid &&
+                trip.departure != null &&
+                trip.arrival != null) ...[
+              const SizedBox(height: 16),
+              AppPanel(
+                child: JourneyProgress(
+                    departure: trip.departure!, arrival: trip.arrival!),
+              ),
+            ],
             if (trip.hasDeparted) ...[
               const SizedBox(height: 16),
               SizedBox(
@@ -135,7 +145,7 @@ class TicketDetailsView extends StatelessWidget {
           child: Opacity(
             opacity: trip.hasDeparted ? 0.3 : 1,
             child: QrImageView(
-              data: 'BOOKING-${trip.id}',
+              data: trip.data['ticketCode']?.toString() ?? 'BOOKING-${trip.id}',
               version: QrVersions.auto,
               size: 190,
               padding: EdgeInsets.zero,
@@ -144,9 +154,11 @@ class TicketDetailsView extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Text(
-          trip.hasDeparted
-              ? 'This train has left'
-              : 'Scan this QR code at the station',
+          trip.data['boardedAt'] != null
+              ? 'Checked in at the gate'
+              : trip.hasDeparted
+                  ? 'This train has left'
+                  : 'Scan this QR code at the station',
           style: context.text.bodySmall,
           textAlign: TextAlign.center,
         ),

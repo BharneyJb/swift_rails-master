@@ -116,7 +116,15 @@ class _LoginViewState extends State<LoginView> {
                               return null;
                             },
                           )),
-                      const SizedBox(height: 20),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () =>
+                              Get.toNamed(AppRoutes.FORGOT_PASSWORD),
+                          child: const Text('Forgot password?'),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
                       Obx(() => BusyButton(
                             label: 'Log in',
                             busy: controller.isLoginLoading.value,

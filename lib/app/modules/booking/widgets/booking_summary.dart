@@ -48,7 +48,8 @@ class BookingSummary extends StatelessWidget {
           children: [
             _item(context, 'Class', travelClass.travelClass),
             _item(context, 'Coach', coach?.code ?? 'N/A'),
-            _item(context, 'Seat', seat.code),
+            _item(context, controller.extraSeats.isEmpty ? 'Seat' : 'Seats',
+                controller.seatCodes),
           ],
         ),
       ],

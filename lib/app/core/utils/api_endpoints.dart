@@ -17,6 +17,15 @@ class ApiEndpoints {
   static String adminStationDetails(int id) => '/admin/stations/$id';
   static const String adminBookings = '/admin/bookings';
   static String adminCancelBooking(int id) => '/admin/bookings/$id/cancel';
+  static String adminRefundBooking(int id) => '/admin/bookings/$id/refund';
+  static const String adminBoardTicket = '/admin/tickets/board';
+  static const String adminSchedules = '/admin/schedules';
+  static String adminScheduleDetails(int id) => '/admin/schedules/$id';
+  static const String adminCoaches = '/admin/coaches';
+  static String adminCoachDetails(int id) => '/admin/coaches/$id';
+  static String adminCoachSeats(int id) => '/admin/coaches/$id/seats';
+  static String adminSeatStatus(int id) => '/admin/seats/$id/status';
+  static const String adminTravelClasses = '/admin/travelclasses';
   static const String adminFaresPricing = '/admin/fares/pricing';
   static String adminClassPricing(int travelClassId) =>
       '/admin/fares/pricing/$travelClassId';

@@ -4,6 +4,7 @@ import 'package:iconsax/iconsax.dart';
 import '../../../../views/utils/form_validators.dart';
 import '../../../config/theme/app_palette.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../data/models/seat_model.dart';
 import '../../../routes/app_routes.dart';
 import '../../../widgets/app_widgets.dart';
 import '../../../widgets/choice_tile.dart';
@@ -24,6 +25,36 @@ class _PassengerDetailsViewState extends State<PassengerDetailsView> {
   void _continue() {
     if (_formKey.currentState!.validate()) Get.toNamed(AppRoutes.PAYMENT);
   }
+
+  /// Adult or child, for each person travelling with the booker.
+  Widget _companion(BuildContext context, int number, SeatModel seat) =>
+      Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Passenger $number · Seat ${seat.code}',
+                style: context.text.titleMedium),
+            const SizedBox(height: 8),
+            Obx(() => Row(
+                  children: [
+                    for (final (index, type)
+                        in const ['Adult', 'Child'].indexed) ...[
+                      if (index > 0) const SizedBox(width: 12),
+                      Expanded(
+                        child: ChoiceTile(
+                          title: type,
+                          subtitle: Fmt.money(controller.priceFor(type)),
+                          isSelected: controller.typeOf(seat) == type,
+                          onTap: () => controller.extraTypes[seat.id] = type,
+                        ),
+                      ),
+                    ],
+                  ],
+                )),
+          ],
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -112,6 +143,12 @@ class _PassengerDetailsViewState extends State<PassengerDetailsView> {
                 onChanged: (val) => controller.nin.value = val,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
               ),
+              Obx(() => Column(
+                    children: [
+                      for (final (index, seat) in controller.extraSeats.indexed)
+                        _companion(context, index + 2, seat),
+                    ],
+                  )),
             ],
           ),
         ),
