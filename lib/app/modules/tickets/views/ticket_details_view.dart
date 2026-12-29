@@ -162,6 +162,10 @@ class TicketDetailsView extends StatelessWidget {
           style: context.text.bodySmall,
           textAlign: TextAlign.center,
         ),
+        // Staff can type this if the camera cannot read the screen
+        if (trip.data['ticketCode'] != null)
+          SelectableText('${trip.data['ticketCode']}',
+              textAlign: TextAlign.center, style: context.text.bodySmall),
       ],
     );
   }
